@@ -11,7 +11,7 @@
       <mat-label>Visualizando</mat-label>
       <mat-select
         [value]="secaoSelecionada"
-        (selectionChange)="mudarSecao($event.value)"
+        (selectionChange)="mudarSecao($event.value, $event.source)"
       >
         <mat-option value="evento">Eventos</mat-option>
         <mat-option value="diretoria">Diretoria</mat-option>

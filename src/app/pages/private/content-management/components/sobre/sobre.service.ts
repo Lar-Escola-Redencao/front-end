@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PaginaResposta } from 'src/app/shared/models/pagina.model';
+import { IndicadoresSobre, SobrePublicoService } from 'src/app/shared/services/sobre/sobre-publico.service';
 import {
   AtualizarSecaoDTO,
   GrupoSecao,
@@ -19,7 +20,9 @@ export type { Secao, CriarSecaoDTO, AtualizarSecaoDTO, Pagina, GrupoSecao };
  */
 @Injectable({ providedIn: 'root' })
 export class SobreService {
-  constructor(private paginaCmsService: PaginaCmsService) {}
+  constructor(private paginaCmsService: PaginaCmsService, private publico: SobrePublicoService) {}
+
+  obterIndicadores(): Observable<IndicadoresSobre> { return this.publico.obterIndicadores(); }
 
   obterPagina(): Observable<Pagina> {
     return this.paginaCmsService.obterPagina(ID_PAGINA_SOBRE);

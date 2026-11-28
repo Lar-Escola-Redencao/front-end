@@ -23,13 +23,15 @@ import { CAPTACAO_RECURSOS_CONFIG, CaptacaoRecursosConfig } from './components/c
 })
 export class ContentManagement implements OnInit, ComponentComAlteracoesNaoSalvas {
   @ViewChild(Transparencia) transparencia?: Transparencia;
+  @ViewChild(Sobre) sobre?: Sobre;
 
   formularioTemAlteracoesNaoSalvas(): boolean {
-    return this.transparencia?.formularioTemAlteracoesNaoSalvas() ?? false;
+    return (this.transparencia?.formularioTemAlteracoesNaoSalvas() ?? false)
+      || (this.sobre?.formularioTemAlteracoesNaoSalvas() ?? false);
   }
 
   confirmarDescarte(): Promise<boolean> {
-    return this.transparencia?.confirmarDescarte() ?? Promise.resolve(true);
+    return this.transparencia?.confirmarDescarte() ?? this.sobre?.confirmarDescarte() ?? Promise.resolve(true);
   }
 
   secaoSelecionada: string = 'evento';
@@ -68,7 +70,11 @@ export class ContentManagement implements OnInit, ComponentComAlteracoesNaoSalva
     return this.captacaoRecursos.find(pagina => pagina.secao === this.secaoSelecionada);
   }
 
-  mudarSecao(secao: string) {
+  async mudarSecao(secao: string, seletor?: MatSelect) {
+    if (this.sobre?.formularioTemAlteracoesNaoSalvas() && !await this.sobre.confirmarDescarte()) {
+      if (seletor) seletor.value = this.secaoSelecionada;
+      return;
+    }
     this.router.navigate(secao ? ['/dashboard/conteudo-publico', secao] : ['/dashboard/conteudo-publico']);
   }
 }

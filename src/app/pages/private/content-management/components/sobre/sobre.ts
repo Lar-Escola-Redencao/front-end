@@ -2,11 +2,11 @@ import { ContadorCaracteres } from 'src/app/shared/ui/contador-caracteres/contad
 import { LIMITE_TEXTO_LONGO } from 'src/app/shared/utils/limites-texto';
 import { AnexoDrop } from 'src/app/shared/directives/anexo-drop';
 import { AbasResponsivas } from 'src/app/shared/directives/abas-responsivas';
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EMPTY, Observable, of, Subscription, switchMap, expand, reduce } from 'rxjs';
+import { EMPTY, Observable, of, Subscription, switchMap, expand, reduce, forkJoin } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 
 import {
@@ -26,6 +26,7 @@ import { BarraBusca } from '@components/barra-busca/barra-busca';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { Secao, SobreService } from './sobre.service';
@@ -46,8 +47,9 @@ import { textoParaEdicao } from 'src/app/shared/utils/texto-paragrafos';
 const GRUPO_TEXTO_SOBRE = 'texto-sobre';
 const GRUPO_HISTORIA = 'historia';
 const GRUPO_CARROSSEL = 'carrossel';
+const GRUPO_NUMEROS = 'osc-em-numeros';
 
-type AbaSobre = 'texto' | 'carrossel' | 'historia';
+type AbaSobre = 'texto' | 'carrossel' | 'historia' | 'numeros';
 
 interface ClassificacaoSecoes {
   texto: Secao | null;
@@ -69,15 +71,38 @@ interface ClassificacaoSecoes {
     BarraBusca,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
     MatSlideToggleModule,
   ],
   templateUrl: './sobre.html',
   styleUrl: './sobre.css',
 })
 export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas {
+  @ViewChild('ajudaNumeros') private ajudaNumeros?: ElementRef<HTMLDetailsElement>;
+
+  @HostListener('document:click', ['$event'])
+  fecharAjudaAoClicarFora(evento: MouseEvent): void {
+    const ajuda = this.ajudaNumeros?.nativeElement;
+    if (ajuda?.open && evento.target instanceof Node && !ajuda.contains(evento.target)) {
+      ajuda.open = false;
+    }
+  }
+
   readonly TOTAL_SLOTS_CARROSSEL = 8;
 
   abaAtiva: AbaSobre = 'historia';
+
+  secaoNumeros: Secao | null = null;
+  formNumeros: FormGroup;
+  salvandoNumeros = false;
+  carregandoIndicadores = false;
+  erroIndicadores = false;
+  erroNumeros = '';
+  totalAutomatico: number | null = null;
+  private inicialNumeros = JSON.stringify({ modo: 'MATRICULAS_ATIVAS', quantidade: null });
+  private numerosSub?: Subscription;
+  private indicadoresSub?: Subscription;
+  private modoNumerosSub?: Subscription;
 
   /** Carregamento/erro do fetch único usado pelas Abas 1 e 2 (texto + carrossel). */
   carregandoPagina = false;
@@ -162,6 +187,8 @@ export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas
     private route: ActivatedRoute,
     private router: Router,
   ) {
+    this.formNumeros = this.fb.group({ modo: ['MATRICULAS_ATIVAS', Validators.required], quantidade: [null] });
+    this.modoNumerosSub = this.formNumeros.get('modo')!.valueChanges.subscribe(() => this.validarQuantidadeNumeros());
     this.formTexto = this.fb.group({
       conteudo: ['', [Validators.required, Validators.maxLength(this.limiteDescricao)]],
     });
@@ -186,6 +213,7 @@ export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas
       this.sort = sort;
       this.ordenacao = analisarOrdenacao(sort);
       this.abaAtiva = this.lerAbaValida(params.get('aba'));
+      if (this.abaAtiva === 'numeros') this.carregarIndicadoresNumeros();
       this.busca = params.get('search') ?? '';
 
       if (this.abaAtiva === 'historia') {
@@ -195,20 +223,28 @@ export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas
   }
 
   ngOnDestroy(): void {
+    this.numerosSub?.unsubscribe();
+    this.indicadoresSub?.unsubscribe();
+    this.modoNumerosSub?.unsubscribe();
     this.consultaAnoSub?.unsubscribe();
     this.routeSub?.unsubscribe();
     this.listaSub?.unsubscribe();
   }
 
   private lerAbaValida(valor: string | null): AbaSobre {
-    return valor === 'texto' || valor === 'carrossel' ? valor : 'historia';
+    return valor === 'texto' || valor === 'carrossel' || valor === 'numeros' ? valor : 'historia';
   }
 
-  mudarAba(aba: AbaSobre): void {
+  async mudarAba(aba: AbaSobre): Promise<void> {
     if (aba === this.abaAtiva) {
       return;
     }
 
+    if (this.salvandoNumeros) return;
+    if (this.temAlteracoesNumeros) {
+      if (!await Alertas.confirmarDescarte()) return;
+      this.cancelarNumeros();
+    }
     this.navegar({ aba, page: 0, sort: null, search: null });
   }
 
@@ -284,6 +320,89 @@ export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas
 
   tentarNovamentePagina(): void {
     this.carregarSecoesBasicas();
+  }
+
+  private preencherNumeros(): void {
+    const config = this.secaoNumeros?.conteudo ? JSON.parse(this.secaoNumeros.conteudo) : null;
+    this.formNumeros.reset({ modo: config?.modo ?? 'MATRICULAS_ATIVAS', quantidade: config?.quantidade ?? null });
+    this.validarQuantidadeNumeros();
+    this.inicialNumeros = JSON.stringify(this.formNumeros.getRawValue());
+    this.erroNumeros = '';
+  }
+
+  private validarQuantidadeNumeros(): void {
+    const controle = this.formNumeros.get('quantidade')!;
+    controle.setValidators(this.formNumeros.get('modo')!.value === 'PERSONALIZADO'
+      ? [Validators.required, Validators.min(1), Validators.max(2147483647),
+          c => c.value != null && !Number.isInteger(c.value) ? { inteiro: true } : null] : []);
+    controle.updateValueAndValidity({ emitEvent: false });
+  }
+
+  get temAlteracoesNumeros(): boolean {
+    return JSON.stringify(this.formNumeros.getRawValue()) !== this.inicialNumeros;
+  }
+
+  get previaNumeros(): string {
+    if (this.formNumeros.get('modo')!.value === 'MATRICULAS_ATIVAS') {
+      return this.totalAutomatico == null ? '—' : `+${this.totalAutomatico}`;
+    }
+    const controle = this.formNumeros.get('quantidade')!;
+    return (controle.valid || controle.disabled) && controle.value != null ? `+${controle.value}` : '—';
+  }
+
+  carregarIndicadoresNumeros(): void {
+    this.indicadoresSub?.unsubscribe();
+    this.carregandoIndicadores = true;
+    this.erroIndicadores = false;
+    this.indicadoresSub = forkJoin({
+      indicadores: this.sobreService.obterIndicadores(),
+      secoes: this.sobreService.listarSecoesAdmin(0, 1, undefined, GRUPO_NUMEROS),
+    }).subscribe({
+      next: ({ indicadores, secoes }) => {
+        this.secaoNumeros = secoes.content[0] ?? null;
+        this.preencherNumeros();
+        this.totalAutomatico = Math.floor((indicadores.totalMatriculasAtivas ?? indicadores.totalMeninos) / 10) * 10;
+        this.carregandoIndicadores = false;
+        this.cdr.markForCheck();
+      },
+      error: () => { this.carregandoIndicadores = false; this.erroIndicadores = true; this.cdr.markForCheck(); },
+    });
+  }
+
+  cancelarNumeros(): void {
+    if (this.salvandoNumeros) return;
+    this.preencherNumeros();
+  }
+
+  salvarNumeros(): void {
+    if (this.salvandoNumeros || this.carregandoPagina || this.erroPagina || !this.temAlteracoesNumeros) return;
+    this.formNumeros.markAllAsTouched();
+    if (this.formNumeros.invalid) return;
+    const valor = this.formNumeros.getRawValue();
+    const conteudo = JSON.stringify({ modo: valor.modo,
+      quantidade: valor.modo === 'PERSONALIZADO' ? valor.quantidade : null });
+    this.salvandoNumeros = true;
+    this.erroNumeros = '';
+    this.formNumeros.disable();
+    const dto = { titulo: 'OSC em números', grupo: GRUPO_NUMEROS, conteudo, ativo: true };
+    const requisicao = this.secaoNumeros ? this.sobreService.atualizarSecao(this.secaoNumeros.id, dto)
+      : this.sobreService.criarSecao(dto);
+    this.numerosSub = requisicao.subscribe({
+      next: secao => {
+        this.secaoNumeros = secao;
+        this.salvandoNumeros = false;
+        this.formNumeros.enable();
+        this.preencherNumeros();
+        this.toastr.success('OSC em números salvo.');
+        this.cdr.markForCheck();
+      },
+      error: erro => {
+        this.salvandoNumeros = false;
+        this.formNumeros.enable();
+        this.erroNumeros = erro.error?.message ?? 'Não foi possível salvar as alterações. Tente novamente.';
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   // ---------------------------------------------------------------
@@ -591,7 +710,18 @@ export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas
   }
 
   formularioTemAlteracoesNaoSalvas(): boolean {
-    return this.temAlteracoesTexto || (this.modalHistoriaAberto && this.temAlteracoesHistoria);
+    return this.temAlteracoesNumeros || this.salvandoNumeros || this.temAlteracoesTexto || (this.modalHistoriaAberto && this.temAlteracoesHistoria);
+  }
+
+  async confirmarDescarte(): Promise<boolean> {
+    if (this.salvandoNumeros) return false;
+    const confirmado = await Alertas.confirmarDescarte();
+    if (confirmado) {
+      this.cancelarNumeros();
+      this.cancelarEdicaoTexto();
+      this.fecharModalHistoriaSemConfirmacao();
+    }
+    return confirmado;
   }
 
   @HostListener('window:beforeunload', ['$event'])

@@ -19,6 +19,7 @@ export interface ConteudoSobre {
 
 export interface IndicadoresSobre {
   totalMeninos: number;
+  totalMatriculasAtivas?: number;
   dataFundacao: string;
 }
 
