@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 import { Sobre, TITULO_CARROSSEL } from './sobre';
 import { Secao, SobreService } from './sobre.service';
 import { validarAno } from 'src/app/shared/utils/form-validations';
+import { Alertas } from 'src/app/shared/utils/alerts';
 
 describe('Sobre', () => {
   let component: Sobre;
@@ -34,6 +35,7 @@ describe('Sobre', () => {
   });
 
   let sobreService: {
+    obterIndicadores: ReturnType<typeof vi.fn>;
     listarSecoesAdmin: ReturnType<typeof vi.fn>;
     criarSecao: ReturnType<typeof vi.fn>;
     atualizarSecao: ReturnType<typeof vi.fn>;
@@ -87,6 +89,7 @@ describe('Sobre', () => {
 
   beforeEach(async () => {
     sobreService = {
+      obterIndicadores: vi.fn().mockReturnValue(of({ totalMeninos: 140, totalMatriculasAtivas: 149, dataFundacao: '1978-08-29' })),
       listarSecoesAdmin: vi.fn().mockReturnValue(
         of({ content: [], page: { size: 50, number: 0, totalElements: 0, totalPages: 0 } }),
       ),
@@ -132,6 +135,88 @@ describe('Sobre', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('fecha a ajuda ao clicar fora ou pressionar Escape, preservando cliques dentro', () => {
+    component.abaAtiva = 'numeros';
+    component.carregarIndicadoresNumeros();
+    fixture.detectChanges();
+    const ajuda = fixture.nativeElement.querySelector('.ajuda-quantidade') as HTMLDetailsElement;
+    ajuda.open = true;
+    ajuda.querySelector<HTMLElement>('.ajuda-quantidade-painel')!.click();
+    expect(ajuda.open).toBe(true);
+    document.body.click();
+    expect(ajuda.open).toBe(false);
+    ajuda.open = true;
+    ajuda.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(ajuda.open).toBe(false);
+  });
+
+  it('mostra a prévia automática e salva quantidade manual sem arredondamento', () => {
+    component.abaAtiva = 'numeros';
+    component.carregarIndicadoresNumeros();
+    fixture.detectChanges();
+    expect(component.previaNumeros).toBe('+140');
+    expect(sobreService.listarSecoesAdmin).toHaveBeenCalledWith(0, 1, undefined, 'osc-em-numeros');
+    component.formNumeros.patchValue({ modo: 'PERSONALIZADO', quantidade: 7 });
+    expect(component.previaNumeros).toBe('+7');
+    const resposta = new Subject<Secao>();
+    sobreService.criarSecao.mockReturnValue(resposta);
+    component.salvarNumeros(); component.salvarNumeros();
+    expect(sobreService.criarSecao).toHaveBeenCalledOnce();
+    const dto = sobreService.criarSecao.mock.calls[0][0];
+    expect(JSON.parse(dto.conteudo)).toEqual({ modo: 'PERSONALIZADO', quantidade: 7 });
+    expect(dto.grupo).toBe('osc-em-numeros');
+    resposta.next({ id: 90, ...dto }); resposta.complete();
+    expect(component.temAlteracoesNumeros).toBe(false);
+    expect(component.previaNumeros).toBe('+7');
+    component.formNumeros.get('modo')!.setValue('MATRICULAS_ATIVAS');
+    sobreService.atualizarSecao.mockImplementation((id, dados) => of({ id, ...dados }));
+    component.salvarNumeros();
+    expect(sobreService.atualizarSecao).toHaveBeenCalledWith(90, expect.objectContaining({ conteudo: JSON.stringify({ modo: 'MATRICULAS_ATIVAS', quantidade: null }) }));
+    expect(component.previaNumeros).toBe('+140');
+  });
+
+  it('valida o valor manual, conserva os dados em falha e restaura ao cancelar', () => {
+    component.carregarIndicadoresNumeros();
+    component.formNumeros.get('modo')!.setValue('PERSONALIZADO');
+    for (const quantidade of [null, 0, -1, 1.5, 2147483648]) {
+      component.formNumeros.get('quantidade')!.setValue(quantidade);
+      component.salvarNumeros();
+      expect(component.formNumeros.invalid).toBe(true);
+      expect(component.previaNumeros).toBe('—');
+    }
+    expect(sobreService.criarSecao).not.toHaveBeenCalled();
+    component.formNumeros.get('quantidade')!.setValue(151);
+    sobreService.criarSecao.mockReturnValue(throwError(() => new Error('Falha')));
+    component.salvarNumeros();
+    expect(component.formNumeros.enabled).toBe(true);
+    expect(component.previaNumeros).toBe('+151');
+    expect(component.formularioTemAlteracoesNaoSalvas()).toBe(true);
+    expect(component.erroNumeros).toContain('Não foi possível salvar');
+    component.cancelarNumeros();
+    expect(component.temAlteracoesNumeros).toBe(false);
+    expect(component.previaNumeros).toBe('+140');
+  });
+
+  it('reabre a quantidade salva e só descarta a edição ao confirmar a troca de aba', async () => {
+    sobreService.listarSecoesAdmin.mockReturnValue(of({ content: [{ id: 90, grupo: 'osc-em-numeros', ativo: true,
+      conteudo: JSON.stringify({ modo: 'PERSONALIZADO', quantidade: 151 }) }], page: { totalPages: 1 } }));
+    component.carregarIndicadoresNumeros();
+    expect(component.previaNumeros).toBe('+151');
+    expect(component.temAlteracoesNumeros).toBe(false);
+    component.abaAtiva = 'numeros';
+    component.formNumeros.get('quantidade')!.setValue(160);
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
+    const confirmar = vi.spyOn(Alertas, 'confirmarDescarte').mockResolvedValue(false);
+    await component.mudarAba('historia');
+    expect(navegar).not.toHaveBeenCalled();
+    expect(component.previaNumeros).toBe('+160');
+    confirmar.mockResolvedValue(true);
+    await component.mudarAba('historia');
+    expect(navegar).toHaveBeenCalled();
+    expect(component.previaNumeros).toBe('+151');
+    confirmar.mockRestore();
   });
 
   it('não considera uma seleção de imagem desfeita como alteração no marco histórico', () => {
