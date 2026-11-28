@@ -818,6 +818,11 @@
   border-bottom: none;
 }
 
+.ocorrencia-descricao {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .desc-resumo {
   white-space: nowrap;
   overflow: hidden;

@@ -234,6 +234,8 @@
 }
 
 .evento-descricao {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   text-align: left;
   color: var(--input-color);
   font-family: var(--fonte-texto);
