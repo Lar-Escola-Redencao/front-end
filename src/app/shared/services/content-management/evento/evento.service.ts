@@ -63,6 +63,7 @@ export class EventoService {
 
   atualizar(id: number, evento: AtualizarEventoDTO): Observable<Evento> {
     const formData = new FormData();
+    formData.append('removerImagem', String(evento.removerImagem ?? false));
     if (evento.titulo) formData.append('titulo', evento.titulo);
     if (evento.descricao) formData.append('descricao', evento.descricao);
     if (evento.dataEvento) formData.append('dataEvento', this.formatarDataJava(evento.dataEvento));

@@ -48,6 +48,7 @@ export interface CriarEventoDTO {
 }
 
 export interface AtualizarEventoDTO {
+  removerImagem?: boolean;
   titulo?: string;
   descricao?: string;
   dataEvento?: string | Date;

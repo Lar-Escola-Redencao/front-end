@@ -1,3 +1,5 @@
+import { ContadorCaracteres } from 'src/app/shared/ui/contador-caracteres/contador-caracteres';
+import { LIMITE_TEXTO_LONGO } from 'src/app/shared/utils/limites-texto';
 import { Component, Input, OnChanges, OnDestroy, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -19,11 +21,12 @@ import { dataNaoFutura, horarioNaoFuturo } from '../compartilhado/validacoes-dat
 
 @Component({
   selector: 'app-acompanhamento-entrevistas', standalone: true,
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatIconModule,
+  imports: [ContadorCaracteres, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatIconModule,
     ModalLayout, BarraBusca, Paginacao, TabelaLayout, AjudaAcompanhamento],
   templateUrl: './entrevistas.html', styleUrl: '../compartilhado/acompanhamento.css',
 })
 export class AcompanhamentoEntrevistas implements OnChanges, OnDestroy {
+  readonly limiteTextoLongo = LIMITE_TEXTO_LONGO;
   @Input({ required: true }) usuario!: UsuarioResponseDTO;
   private readonly service = inject(AcompanhamentoService);
   readonly sessao = inject(SessaoService);
@@ -39,7 +42,7 @@ export class AcompanhamentoEntrevistas implements OnChanges, OnDestroy {
     data: ['', [Validators.required, dataNaoFutura, (control: AbstractControl) =>
       this.dataMinima && control.value && control.value < this.dataMinima
         ? { regra: 'A data da entrevista não pode ser anterior à primeira matrícula do usuário.' } : null]], horario: ['', [Validators.required, horarioNaoFuturo]],
-    relato: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(20000)]],
+    relato: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(LIMITE_TEXTO_LONGO)]],
   });
   private readonly validacao = this.form.controls.data.valueChanges.subscribe(() =>
     this.form.controls.horario.updateValueAndValidity({ emitEvent: false }));

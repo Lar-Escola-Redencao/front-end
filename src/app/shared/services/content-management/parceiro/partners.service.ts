@@ -27,6 +27,7 @@ export class PartnersService {
 
   update(id: number, input: PartnerInput): Promise<Partner> {
     const formData = new FormData();
+    formData.append('removerLogo', String(input.removerLogo ?? false));
     formData.append('nome', input.nome);
     formData.append('ativo', String(input.ativo ?? true));
     if (input.logo) {

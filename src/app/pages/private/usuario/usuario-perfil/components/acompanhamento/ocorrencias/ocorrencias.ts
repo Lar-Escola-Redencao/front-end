@@ -1,3 +1,5 @@
+import { ContadorCaracteres } from 'src/app/shared/ui/contador-caracteres/contador-caracteres';
+import { LIMITE_TEXTO_LONGO } from 'src/app/shared/utils/limites-texto';
 import { Component, Input, OnChanges, OnDestroy, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,11 +24,12 @@ import { dataNaoFutura, horarioNaoFuturo, hojeBrasilia } from '../compartilhado/
 
 @Component({
   selector: 'app-acompanhamento-ocorrencias', standalone: true,
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule,
+  imports: [ContadorCaracteres, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatIconModule, ModalLayout, BarraBusca, Paginacao, TabelaLayout, AjudaAcompanhamento],
   templateUrl: './ocorrencias.html', styleUrl: '../compartilhado/acompanhamento.css',
 })
 export class AcompanhamentoOcorrencias implements OnChanges, OnDestroy {
+  readonly limiteTextoLongo = LIMITE_TEXTO_LONGO;
   @Input({ required: true }) usuario!: UsuarioResponseDTO;
   private readonly service = inject(AcompanhamentoService);
   private readonly diario = inject(DiarioService);
@@ -51,7 +54,7 @@ export class AcompanhamentoOcorrencias implements OnChanges, OnDestroy {
     matricula: [0, [Validators.required, Validators.min(1), (c: AbstractControl) => this.validarMatricula(c)]],
     data: ['', [Validators.required, (c: AbstractControl) => this.validarData(c)]],
     horario: ['', [Validators.required, horarioNaoFuturo]],
-    tipoOcorrencia: ['', Validators.required], descricao: ['', [Validators.required, Validators.pattern(/\S/)]],
+    tipoOcorrencia: ['', Validators.required], descricao: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(LIMITE_TEXTO_LONGO)]],
   });
   private inicial = '';
   private readonly validacao = new Subscription();

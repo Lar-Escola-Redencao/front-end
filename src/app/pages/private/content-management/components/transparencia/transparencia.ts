@@ -1,3 +1,5 @@
+import { ContadorCaracteres } from 'src/app/shared/ui/contador-caracteres/contador-caracteres';
+import { LIMITE_TEXTO_LONGO } from 'src/app/shared/utils/limites-texto';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { AnexoDrop } from 'src/app/shared/directives/anexo-drop';
 import { AbasResponsivas } from 'src/app/shared/directives/abas-responsivas';
@@ -45,7 +47,7 @@ interface DocumentoExibicao extends DocumentoAdmin {
 @Component({
   selector: 'app-transparencia',
   standalone: true,
-  imports: [
+  imports: [ContadorCaracteres,
     DragDropModule,
     AnexoDrop,
     AbasResponsivas,
@@ -65,6 +67,7 @@ interface DocumentoExibicao extends DocumentoAdmin {
   styleUrls: ['./transparencia.css', '../../../../../shared/styles/badge-status.css'],
 })
 export class Transparencia implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas {
+  readonly limiteTextoLongo = LIMITE_TEXTO_LONGO;
 
   // Controle de abas
   abaAtiva: 'documentos' | 'secoes' = 'documentos';
@@ -325,7 +328,7 @@ export class Transparencia implements OnInit, OnDestroy, ComponentComAlteracoesN
   ) {
     this.formSecao = this.fb.group({
       titulo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-      conteudo: ['', [Validators.maxLength(500)]],
+      conteudo: ['', [Validators.maxLength(LIMITE_TEXTO_LONGO)]],
       ativo: [true]
     });
 

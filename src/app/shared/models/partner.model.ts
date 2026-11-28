@@ -6,6 +6,7 @@ export interface Partner {
 }
 
 export interface PartnerInput {
+  removerLogo?: boolean;
   nome: string;
   logo: File | null;
   ativo?: boolean;

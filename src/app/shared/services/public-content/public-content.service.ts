@@ -14,13 +14,13 @@ export class PublicContentService {
   private readonly apiUrl = environment.apiUrl;
 
   getDiretoriaAtiva(): Observable<Diretoria[]> {
-    return this.http.get<PaginaResposta<Diretoria>>(`${this.apiUrl}/diretoria/todos?size=100`).pipe(
+    return this.http.get<PaginaResposta<Diretoria>>(`${this.apiUrl}/diretoria/todos?size=100&sort=nome,asc`).pipe(
       map(resposta => resposta.content.filter(m => m.ativo))
     );
   }
 
   getParceirosAtivos(): Observable<Partner[]> {
-    return this.http.get<PaginaResposta<Partner>>(`${this.apiUrl}/parceiro/todos?size=100`).pipe(
+    return this.http.get<PaginaResposta<Partner>>(`${this.apiUrl}/parceiro/todos?size=100&sort=nome,asc`).pipe(
       map(resposta => resposta.content.filter(p => p.ativo))
     );
   }

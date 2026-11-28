@@ -126,9 +126,16 @@
     }
 
     @if (previewUrl) {
-    <div class="image-preview">
+    <div class="preview-imagem-publica preview-imagem-publica--diretoria">
       <img [src]="previewUrl" [alt]="formDiretoria.get('nome')?.value || 'Foto do membro da diretoria'" />
     </div>
+    }
+
+    @if (!removerImagemPendente && (imagemOriginal || arquivoSelecionado)) {
+      <button type="button" class="btn-remover-foto" [disabled]="isLoading || isCarregandoEdicao" (click)="removerImagem(inputFoto)">Remover foto</button>
+    }
+    @if (removerImagemPendente) {
+      <p class="aviso-remocao-imagem" role="status">A foto será removida ao salvar as alterações.</p>
     }
 
     } @else {

@@ -163,14 +163,23 @@
           <h2 id="titulo-desenvolvedores"><span class="desenvolvedores-destaque">Desenvolvedores</span></h2>
           <p>Conheça a equipe de formandos de Tecnologia em Sistemas para Internet do IFSP Campus Araraquara responsável pelo desenvolvimento deste site em 2026.</p>
         </div>
-        <button type="button" class="desenvolvedores-controle"
-          [attr.aria-label]="desenvolvedoresPausados() ? 'Retomar carrossel de desenvolvedores' : 'Pausar carrossel de desenvolvedores'"
-          [attr.aria-pressed]="desenvolvedoresPausados()"
-          (click)="desenvolvedoresPausados.set(!desenvolvedoresPausados())">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ desenvolvedoresPausados() ? 'play_arrow' : 'pause' }}</span>
-        </button>
+        <div class="desenvolvedores-controles" role="group" aria-label="Controles dos desenvolvedores">
+          <button type="button" class="desenvolvedores-controle" aria-controls="carrossel-desenvolvedores"
+            [attr.aria-label]="desenvolvedoresPausados() ? 'Retomar carrossel de desenvolvedores' : 'Pausar carrossel de desenvolvedores'"
+            [attr.aria-pressed]="desenvolvedoresPausados()"
+            (click)="desenvolvedoresPausados.set(!desenvolvedoresPausados())">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ desenvolvedoresPausados() ? 'play_arrow' : 'pause' }}</span>
+          </button>
+        </div>
       </div>
-      <div class="desenvolvedores-carrossel" role="region" aria-label="Equipe de desenvolvimento" tabindex="0">
+      <div #carrosselDevs id="carrossel-desenvolvedores" class="desenvolvedores-carrossel"
+        [class.arrastando]="arrastandoDesenvolvedores()" role="region" aria-label="Equipe de desenvolvimento" tabindex="0"
+        (wheel)="rolarDesenvolvedores($event, carrosselDevs)" (keydown)="tecladoDesenvolvedores($event, carrosselDevs)"
+        (pointerdown)="iniciarArrasteDesenvolvedores($event, carrosselDevs)"
+        (pointermove)="arrastarDesenvolvedores($event, carrosselDevs)"
+        (pointerup)="encerrarArrasteDesenvolvedores($event, carrosselDevs)"
+        (pointercancel)="encerrarArrasteDesenvolvedores($event, carrosselDevs)"
+        (lostpointercapture)="encerrarArrasteDesenvolvedores($event, carrosselDevs)" (dragstart)="$event.preventDefault()">
         <div class="desenvolvedores-trilho" [class.pausado]="desenvolvedoresPausados()"
           [style.--copias-desenvolvedores]="copiasDesenvolvedores().length">
           @for (copia of copiasDesenvolvedores(); track copia) {
@@ -181,7 +190,7 @@
                   <div class="desenvolvedor-retrato">
                     @if (desenvolvedor.imagem) {
                       <img [src]="desenvolvedor.imagem" [alt]="desenvolvedor.nome"
-                        loading="lazy" width="224" height="280" (error)="desenvolvedor.imagem = null">
+                        loading="lazy" width="224" height="280" draggable="false" (error)="desenvolvedor.imagem = null">
                     } @else {
                       <div class="desenvolvedor-fallback" aria-hidden="true">
                         <span class="material-icons">person</span>

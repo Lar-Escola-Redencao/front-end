@@ -135,6 +135,76 @@ describe('Sobre', () => {
     expect(card.querySelector('.desenvolvedor-fallback')).not.toBeNull();
   });
 
+  function prepararAnimacaoDesenvolvedores(pagina: HTMLElement, tempo = 10000) {
+    const carrossel = pagina.querySelector<HTMLElement>('.desenvolvedores-carrossel')!;
+    const trilho = carrossel.querySelector<HTMLElement>('.desenvolvedores-trilho')!;
+    const grupo = trilho.firstElementChild as HTMLElement;
+    const animacao = { currentTime: tempo, effect: { getComputedTiming: () => ({ duration: 42000 }) } };
+    Object.defineProperty(trilho, 'getAnimations', { configurable: true, value: () => [animacao] });
+    vi.spyOn(grupo, 'getBoundingClientRect').mockReturnValue({ width: 1736 } as DOMRect);
+    return { carrossel, animacao };
+  }
+
+  it('permite avançar e voltar pelo teclado sem setas visuais e sem reiniciar a animação', () => {
+    const pagina = carregar();
+    const { carrossel, animacao } = prepararAnimacaoDesenvolvedores(pagina);
+    expect(pagina.querySelector('.desenvolvedores-navegar')).toBeNull();
+    carrossel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(animacao.currentTime).toBe(16000);
+    carrossel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(animacao.currentTime).toBe(10000);
+  });
+
+  it('aceita rolagem horizontal e preserva a rolagem vertical da página', () => {
+    const { carrossel, animacao } = prepararAnimacaoDesenvolvedores(carregar());
+    const horizontal = new WheelEvent('wheel', { deltaX: -248, cancelable: true });
+    carrossel.dispatchEvent(horizontal);
+    expect(animacao.currentTime).toBe(4000);
+    expect(horizontal.defaultPrevented).toBe(true);
+    const vertical = new WheelEvent('wheel', { deltaY: 100, cancelable: true });
+    carrossel.dispatchEvent(vertical);
+    expect(vertical.defaultPrevented).toBe(false);
+    expect(animacao.currentTime).toBe(4000);
+  });
+
+  it('volta pelo teclado ao fim do ciclo e mantém a pausa manual', () => {
+    const pagina = carregar();
+    const { carrossel, animacao } = prepararAnimacaoDesenvolvedores(pagina, 1000);
+    pagina.querySelector<HTMLButtonElement>('.desenvolvedores-controle')!.click();
+    carrossel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(animacao.currentTime).toBe(37000);
+    expect(pagina.querySelector('.desenvolvedores-trilho')!.classList.contains('pausado')).toBe(true);
+  });
+
+  it('arrasta nos dois sentidos e libera o controle quando o gesto é cancelado', () => {
+    const { carrossel, animacao } = prepararAnimacaoDesenvolvedores(carregar());
+    const ponteiro = { pointerId: 1, isPrimary: true, button: 0, clientY: 100, bubbles: true, cancelable: true };
+    carrossel.dispatchEvent(new PointerEvent('pointerdown', { ...ponteiro, clientX: 300 }));
+    carrossel.dispatchEvent(new PointerEvent('pointermove', { ...ponteiro, clientX: 52 }));
+    fixture.detectChanges();
+    expect(animacao.currentTime).toBe(16000);
+    expect(carrossel.classList.contains('arrastando')).toBe(true);
+    carrossel.dispatchEvent(new PointerEvent('pointermove', { ...ponteiro, clientX: 300 }));
+    expect(animacao.currentTime).toBe(10000);
+    carrossel.dispatchEvent(new PointerEvent('pointercancel', ponteiro));
+    fixture.detectChanges();
+    expect(carrossel.classList.contains('arrastando')).toBe(false);
+    carrossel.dispatchEvent(new PointerEvent('pointermove', { ...ponteiro, clientX: 52 }));
+    expect(animacao.currentTime).toBe(10000);
+  });
+
+  it('continua navegável sem animação, usando a rolagem do contêiner', () => {
+    const pagina = carregar();
+    const { carrossel } = prepararAnimacaoDesenvolvedores(pagina);
+    Object.defineProperty(carrossel.firstElementChild, 'getAnimations', { value: () => [] });
+    carrossel.scrollLeft = 100;
+    carrossel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(carrossel.scrollLeft).toBe(348);
+    carrossel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(carrossel.scrollLeft).toBe(100);
+  });
+
   it('exibe o carregamento enquanto aguarda o CMS', () => {
     const pagina: HTMLElement = fixture.nativeElement;
     expect(pagina.querySelector('[role="status"] .spinner-carregamento')).not.toBeNull();

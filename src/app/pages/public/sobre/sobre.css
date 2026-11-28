@@ -540,9 +540,14 @@ button:focus-visible,
   pointer-events: none;
 }
 
-.desenvolvedores-controle {
+.desenvolvedores-controles {
   position: absolute;
   right: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.desenvolvedores-controle {
   display: grid;
   place-items: center;
   width: 44px;
@@ -562,7 +567,12 @@ button:focus-visible,
 .desenvolvedores-carrossel {
   overflow: hidden;
   padding-block: 4px 12px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
 }
+
+.desenvolvedores-carrossel.arrastando { cursor: grabbing; }
 
 .desenvolvedores-trilho {
   display: flex;
@@ -578,6 +588,7 @@ button:focus-visible,
 }
 
 .desenvolvedores-trilho.pausado,
+.desenvolvedores-carrossel.arrastando .desenvolvedores-trilho,
 .desenvolvedores-carrossel:hover .desenvolvedores-trilho,
 .desenvolvedores-carrossel:focus-within .desenvolvedores-trilho {
   animation-play-state: paused;
@@ -650,7 +661,7 @@ button:focus-visible,
   to { transform: translateX(calc(-100% / var(--copias-desenvolvedores, 2))); }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 800px) {
   .desenvolvedores-section { padding-block: 48px 64px; }
   .desenvolvedores-cabecalho {
     flex-direction: column;
@@ -658,7 +669,7 @@ button:focus-visible,
     padding-inline: 0;
   }
   .desenvolvedores-cabecalho h2 { font-size: 1.6rem; }
-  .desenvolvedores-controle { position: static; }
+  .desenvolvedores-controles { position: static; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,3 +1,5 @@
+import { ContadorCaracteres } from 'src/app/shared/ui/contador-caracteres/contador-caracteres';
+import { LIMITE_TEXTO_LONGO } from 'src/app/shared/utils/limites-texto';
 import { FotoUsuario } from 'src/app/shared/ui/foto-usuario/foto-usuario';
 import { HistoricoContextual } from '@components/historico-contextual/historico-contextual';
 import { EstadoVazio } from 'src/app/components/estado-vazio/estado-vazio';
@@ -31,7 +33,7 @@ type FiltrosDiario = { idUnidade: number | null; idTurma: number | null; data: s
 @Component({
   selector: 'app-diario',
   standalone: true,
-  imports: [
+  imports: [ContadorCaracteres,
     FotoUsuario,
     HistoricoContextual,
     AjudaAcompanhamento,
@@ -43,6 +45,7 @@ type FiltrosDiario = { idUnidade: number | null; idTurma: number | null; data: s
   styleUrl: './diario.css'
 })
 export class Diario implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas {
+  readonly limiteTextoLongo = LIMITE_TEXTO_LONGO;
   private inicioDeslize?: { id: number; x: number; y: number; instante: number };
 
   iniciarDeslizeData(event: PointerEvent): void {
@@ -130,7 +133,7 @@ export class Diario implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalva
   formOcorrencia: FormGroup = this.fb.group({
     horaStr: ['', Validators.required],
     tipoOcorrencia: [null, Validators.required],
-    descricao: ['', [Validators.required, Validators.pattern(/\S/)]]
+    descricao: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(LIMITE_TEXTO_LONGO)]]
   });
   errosOcorrencia: { [key: string]: string } = {};
 

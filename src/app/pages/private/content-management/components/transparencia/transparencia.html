@@ -229,12 +229,11 @@
     </span>
 
     <mat-form-field appearance="outline">
-      <mat-label>Descrição (opcional)</mat-label>
+      <mat-label>Descrição (opcional) <app-contador-caracteres [texto]="formSecao.get('conteudo')?.value" /></mat-label>
       <textarea
         matInput
-        formControlName="conteudo"
+        formControlName="conteudo" [maxlength]="limiteTextoLongo"
         (blur)="verificarErrosSecao()"
-        maxlength="500"
         rows="4">
       </textarea>
     </mat-form-field>

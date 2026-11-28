@@ -13,6 +13,26 @@ describe('Sobre', () => {
   let component: Sobre;
   let fixture: ComponentFixture<Sobre>;
 
+  it.each(['texto', 'historia'] as const)('conta os últimos cem caracteres em %s e bloqueia acima do limite', tipo => {
+    if (tipo === 'texto') {
+      component.abaAtiva = 'texto';
+      component.editarTexto();
+    } else {
+      component.abrirModalHistoria();
+    }
+    const controle = (tipo === 'texto' ? component.formTexto : component.formHistoria).get('conteudo')!;
+    for (const restantes of [101, 100, 1, 0, 101]) {
+      controle.setValue('a'.repeat(10000 - restantes));
+      fixture.changeDetectorRef.markForCheck(); fixture.detectChanges();
+      const seletor = tipo === 'texto' ? '.form-texto .contador-descricao' : 'app-modal-layout .contador-descricao';
+      const contador = fixture.nativeElement.querySelector(seletor);
+      if (restantes > 100) expect(contador).toBeNull();
+      else expect(contador?.textContent).toContain(`${restantes} ${restantes === 1 ? 'caractere restante' : 'caracteres restantes'}`);
+    }
+    controle.setValue('a'.repeat(10001));
+    expect(controle.hasError('maxlength')).toBe(true);
+  });
+
   let sobreService: {
     listarSecoesAdmin: ReturnType<typeof vi.fn>;
     criarSecao: ReturnType<typeof vi.fn>;
