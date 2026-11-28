@@ -9,6 +9,21 @@ describe('Falhas nas consultas públicas', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
+  it('pede unidades por ID crescente para preservar a sequência pública', () => {
+    const resultado = vi.fn();
+    TestBed.inject(PublicContentService).getUnidades().subscribe(resultado);
+    const requisicao = TestBed.inject(HttpTestingController).expectOne(() => true);
+    const url = new URL(requisicao.request.urlWithParams, 'http://localhost');
+    expect(url.searchParams.get('sort')).toBe('id,asc');
+    const unidades = [
+      { id: 1, nome: 'Sede São José' },
+      { id: 2, nome: 'Bezerra de Menezes' },
+      { id: 3, nome: 'SOS Bombeiros' },
+    ];
+    requisicao.flush({ content: unidades });
+    expect(resultado).toHaveBeenCalledWith(unidades);
+  });
+
   it.each(['getUnidades', 'getParceirosAtivos', 'getDiretoriaAtiva'] as const)(
     'preserva o erro de %s para a tela distinguir de conteúdo vazio', metodo => {
       const erro = vi.fn();
