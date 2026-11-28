@@ -26,7 +26,7 @@ export class PublicContentService {
   }
 
   getUnidades(): Observable<Unidade[]> {
-    return this.http.get<PaginaResposta<Unidade>>(`${this.apiUrl}/unidade/todas?size=100`).pipe(
+    return this.http.get<PaginaResposta<Unidade>>(`${this.apiUrl}/unidade/todas?size=100&sort=id,asc`).pipe(
       map(resposta => resposta.content)
     );
   }
