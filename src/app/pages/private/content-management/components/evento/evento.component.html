@@ -68,8 +68,12 @@
     <span class="error-text" *ngIf="erros['titulo']">{{ erros['titulo'] }}</span>
 
     <mat-form-field appearance="outline" class="campo-textarea">
-      <mat-label>Descrição</mat-label>
-      <textarea matInput rows="3" formControlName="descricao" (blur)="verificarErros()" maxlength="500"></textarea>
+      <mat-label>Descrição
+        @if (caracteresRestantesDescricao <= 100) {
+          <span class="contador-descricao">({{ caracteresRestantesDescricao }} {{ caracteresRestantesDescricao === 1 ? 'caractere restante' : 'caracteres restantes' }})</span>
+        }
+      </mat-label>
+      <textarea matInput rows="3" formControlName="descricao" (blur)="verificarErros()" [maxlength]="limiteDescricao"></textarea>
     </mat-form-field>
     <span class="error-text" *ngIf="erros['descricao']">{{ erros['descricao'] }}</span>
 
@@ -151,11 +155,18 @@
     <span class="error-text" *ngIf="erros['imagem']">{{ erros['imagem'] }}</span>
 
     @if (imagemPreview) {
-    <div class="image-preview">
+    <div class="preview-imagem-publica preview-imagem-publica--evento">
       <img
         [src]="imagemPreview"
         [alt]="formEvento.get('titulo')?.value || 'Capa do evento'">
     </div>
+    }
+
+    @if (!removerImagemPendente && (imagemOriginal || imagemSelecionada)) {
+      <button type="button" class="btn-remover-foto" [disabled]="isLoading" (click)="removerImagem(inputImagem)">Remover imagem</button>
+    }
+    @if (removerImagemPendente) {
+      <p class="aviso-remocao-imagem" role="status">A imagem será removida ao salvar as alterações.</p>
     }
 
     <div class="acoes-modal form-acoes">

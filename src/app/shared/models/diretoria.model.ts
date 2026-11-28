@@ -13,6 +13,7 @@ export interface CriarDiretoriaDTO {
 }
 
 export interface AtualizarDiretoriaDTO {
+  removerFoto?: boolean;
   nome: string;
   cargo: string;
   ativo: boolean;

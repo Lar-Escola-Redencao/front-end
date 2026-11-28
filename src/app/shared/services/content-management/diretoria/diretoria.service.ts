@@ -35,6 +35,7 @@ export class DiretoriaService {
 
   atualizar(id: number, dto: AtualizarDiretoriaDTO): Observable<Diretoria> {
     const formData = new FormData();
+    formData.append('removerFoto', String(dto.removerFoto ?? false));
     formData.append('nome', dto.nome);
     formData.append('cargo', dto.cargo);
     formData.append('ativo', String(dto.ativo));

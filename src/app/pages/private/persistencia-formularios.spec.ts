@@ -159,6 +159,48 @@ describe.each(casos)('Persistência de campos independentes: $nome', caso => {
   });
 });
 
+describe.each(casos.filter(caso => ['eventos', 'diretoria', 'parceiros'].includes(caso.nome)))(
+  'Remoção da imagem: $nome', caso => {
+    afterEach(() => vi.restoreAllMocks());
+
+    function preparar() {
+      vi.spyOn(caso.componente.prototype, 'ngOnInit').mockImplementation(() => {});
+      const salvar = vi.fn((...args: any[]) => caso.nome === 'parceiros' ? new Promise(() => {}) : NEVER);
+      TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([]),
+        { provide: caso.servico, useValue: {
+          [caso.metodo ?? 'atualizar']: salvar,
+          buscarPorId: () => of(caso.original), fotoUrl: (foto: string) => foto,
+        } },
+        { provide: ToastrService, useValue: { info: vi.fn(), error: vi.fn(), success: vi.fn() } },
+      ] });
+      TestBed.overrideComponent(caso.componente, { set: { template: '' } });
+      const fixture = TestBed.createComponent(caso.componente);
+      const componente = fixture.componentInstance;
+      caso.abrir(componente, caso.original);
+      return { componente, salvar };
+    }
+
+    it('considera a remoção uma alteração e só envia a intenção ao salvar', () => {
+      const { componente, salvar } = preparar();
+      componente.removerImagem();
+      expect(componente.temAlteracoes).toBe(true);
+      expect(salvar).not.toHaveBeenCalled();
+      componente[caso.salvar]();
+      const campo = caso.nome === 'eventos' ? 'removerImagem' : caso.nome === 'diretoria' ? 'removerFoto' : 'removerLogo';
+      expect(salvar.mock.calls[0][1]).toMatchObject({ [campo]: true });
+    });
+
+    it('reabrir a edição descarta a remoção pendente e preserva a imagem original', () => {
+      const { componente, salvar } = preparar();
+      componente.removerImagem();
+      caso.abrir(componente, caso.original);
+      expect(componente.removerImagemPendente).toBe(false);
+      expect(componente.temAlteracoes).toBe(false);
+      expect(salvar).not.toHaveBeenCalled();
+    });
+  },
+);
+
 const ficha = {
   tipoMoradia: 'PROPRIA', valorAluguel: null, valorFinanciamento: null,
   despesaEnergia: null, despesaAgua: 25, despesaInternet: null, despesaTelefone: null,

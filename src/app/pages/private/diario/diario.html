@@ -380,8 +380,8 @@
 
         <div class="campo-com-erro">
         <mat-form-field appearance="outline" class="campo-textarea" [hideRequiredMarker]="modoOcorrencia === 'VER'">
-          <mat-label>Descrição</mat-label>
-          <textarea matInput rows="4" formControlName="descricao"></textarea>
+          <mat-label>Descrição <app-contador-caracteres [texto]="formOcorrencia.get('descricao')?.value" [ativo]="modoOcorrencia !== 'VER'" /></mat-label>
+          <textarea matInput rows="4" formControlName="descricao" [maxlength]="limiteTextoLongo"></textarea>
         </mat-form-field>
         @if (errosOcorrencia['descricao']) {
           <span class="error-text">{{ errosOcorrencia['descricao'] }}</span>

@@ -51,7 +51,7 @@
 
     <mat-form-field appearance="outline">
       <mat-label>Nome do parceiro</mat-label>
-      <input matInput formControlName="nome" (blur)="verificarErros()" maxlength="50" />
+      <input matInput formControlName="nome" (blur)="verificarErros()" maxlength="255" />
     </mat-form-field>
 
 
@@ -104,9 +104,16 @@
     <!-- ================================================= -->
 
     @if (logoPreviewUrl) {
-    <div class="image-preview">
+    <div class="preview-imagem-publica preview-imagem-publica--parceiro">
       <img [src]="logoPreviewUrl" [alt]="form.get('nome')?.value || 'Logo do parceiro'" />
     </div>
+    }
+
+    @if (!removerImagemPendente && (imagemOriginal || logoSelecionada)) {
+      <button type="button" class="btn-remover-foto" [disabled]="isLoading" (click)="removerImagem(inputLogo)">Remover logo</button>
+    }
+    @if (removerImagemPendente) {
+      <p class="aviso-remocao-imagem" role="status">A logo será removida ao salvar as alterações.</p>
     }
 
 

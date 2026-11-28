@@ -134,6 +134,25 @@ describe.each(casos)('Ações de formulário: $nome', caso => {
   }
 
   if (['eventos', 'diretoria', 'parceiros'].includes(caso.nome)) {
+    it('permite limpar o arquivo selecionado no cadastro com o termo da área', () => {
+      const { fixture, componente } = abrir(false);
+      const tipo = caso.nome === 'eventos' ? 'imagem' : caso.nome === 'diretoria' ? 'foto' : 'logo';
+      const arquivo = new File(['foto'], 'foto.png', { type: 'image/png' });
+      const propriedade = caso.nome === 'eventos' ? 'imagemSelecionada' : caso.nome === 'diretoria' ? 'arquivoSelecionado' : 'logoSelecionada';
+      componente[propriedade] = arquivo;
+      componente[caso.formulario].get(tipo).setValue(arquivo);
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      const remover = fixture.nativeElement.querySelector('.btn-remover-foto') as HTMLButtonElement;
+      expect(remover?.textContent).toContain(`Remover ${tipo}`);
+      remover.click();
+      fixture.detectChanges();
+      expect(componente[propriedade]).toBeNull();
+      expect(componente[caso.formulario].get(tipo).value).toBeNull();
+      expect(componente.removerImagemPendente).toBe(false);
+      expect(fixture.nativeElement.querySelector('.aviso-remocao-imagem')).toBeNull();
+    });
+
     it('permite cadastro sem imagem e valida o arquivo quando preenchido', () => {
       const { componente } = abrir(false);
       const form = componente[caso.formulario];
@@ -146,6 +165,44 @@ describe.each(casos)('Ações de formulário: $nome', caso => {
       const imagem = form.get(caso.nome === 'eventos' ? 'imagem' : caso.nome === 'diretoria' ? 'foto' : 'logo');
       imagem.setValue(new File(['texto'], 'arquivo.txt', { type: 'text/plain' }));
       expect(imagem.invalid).toBe(true);
+    });
+  }
+
+  if (caso.nome === 'eventos' || caso.nome === 'parceiros') {
+    it('aceita textos longos e mantém o limite do campo igual ao da validação', () => {
+      const { fixture, componente } = abrir(false);
+      const campo = caso.nome === 'eventos' ? 'descricao' : 'nome';
+      const limite = caso.nome === 'eventos' ? 10000 : 255;
+      const controle = componente[caso.formulario].get(campo);
+      const input = fixture.nativeElement.querySelector(`[formControlName="${campo}"]`) as HTMLInputElement;
+      expect(input.maxLength).toBe(limite);
+      if (caso.nome === 'parceiros') {
+        controle.setValue('Secretaria de Desenvolvimento Social do Estado de São Paulo (SEDS)');
+        expect(controle.valid).toBe(true);
+      }
+      controle.setValue('a'.repeat(limite));
+      expect(controle.valid).toBe(true);
+      controle.setValue('a'.repeat(limite + 1));
+      expect(controle.hasError('maxlength')).toBe(true);
+    });
+  }
+
+  if (caso.nome === 'eventos') {
+    it('mostra o contador da descrição apenas nos últimos cem caracteres', () => {
+      const { fixture, componente } = abrir(false);
+      const descricao = componente.formEvento.get('descricao');
+      for (const restantes of [101, 100, 1, 0, 101]) {
+        descricao.setValue('a'.repeat(10000 - restantes));
+        fixture.changeDetectorRef.markForCheck();
+        fixture.detectChanges();
+        const contador = fixture.nativeElement.querySelector('.contador-descricao');
+        if (restantes > 100) {
+          expect(contador).toBeNull();
+        } else {
+          expect(contador?.textContent).toContain(String(restantes));
+          expect(contador?.closest('mat-label')).not.toBeNull();
+        }
+      }
     });
   }
 

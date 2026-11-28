@@ -5,7 +5,7 @@
         @if (titulo) {
           <h2>{{ titulo }}</h2>
         }
-        <ng-content select="[modal-title-extra]"></ng-content>
+        <div class="modal-title-extra"><ng-content select="[modal-title-extra]"></ng-content></div>
       </div>
       <button type="button" class="modal-close" aria-label="Fechar modal" (click)="closed.emit()">
         <mat-icon aria-hidden="true">close</mat-icon>

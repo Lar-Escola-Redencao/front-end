@@ -170,11 +170,11 @@
           }
 
           <mat-form-field appearance="outline" class="campo-cheio">
-            <mat-label>Justificativa*</mat-label>
-            <textarea matInput formControlName="justificativa" rows="4"></textarea>
+            <mat-label>Justificativa* <app-contador-caracteres [texto]="formDesligamento.get('justificativa')?.value" /></mat-label>
+            <textarea matInput formControlName="justificativa" [maxlength]="limiteTextoLongo" rows="4"></textarea>
           </mat-form-field>
           @if (formDesligamento.get('justificativa')?.invalid && formDesligamento.get('justificativa')?.touched) {
-            <span class="error-text">A justificativa é obrigatória.</span>
+            <span class="error-text">{{ formDesligamento.get('justificativa')?.hasError('maxlength') ? 'Máximo de 10000 caracteres.' : 'A justificativa é obrigatória.' }}</span>
           }
         </form>
 

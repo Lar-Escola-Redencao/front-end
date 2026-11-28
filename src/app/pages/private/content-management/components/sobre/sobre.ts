@@ -1,3 +1,5 @@
+import { ContadorCaracteres } from 'src/app/shared/ui/contador-caracteres/contador-caracteres';
+import { LIMITE_TEXTO_LONGO } from 'src/app/shared/utils/limites-texto';
 import { AnexoDrop } from 'src/app/shared/directives/anexo-drop';
 import { AbasResponsivas } from 'src/app/shared/directives/abas-responsivas';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone } from '@angular/core';
@@ -56,7 +58,7 @@ interface ClassificacaoSecoes {
 @Component({
   selector: 'app-sobre',
   standalone: true,
-  imports: [
+  imports: [ContadorCaracteres,
     AnexoDrop,
     AbasResponsivas,
     CommonModule,
@@ -149,6 +151,8 @@ export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas
     { icone: 'delete', tooltip: 'Excluir', acao: 'excluir' },
   ];
 
+  readonly limiteDescricao = LIMITE_TEXTO_LONGO;
+
   constructor(
     private fb: FormBuilder,
     private sobreService: SobreService,
@@ -159,12 +163,12 @@ export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas
     private router: Router,
   ) {
     this.formTexto = this.fb.group({
-      conteudo: ['', [Validators.required]],
+      conteudo: ['', [Validators.required, Validators.maxLength(this.limiteDescricao)]],
     });
 
     this.formHistoria = this.fb.group({
       titulo: ['', [Validators.required, validarAno()]],
-      conteudo: ['', [Validators.required]],
+      conteudo: ['', [Validators.required, Validators.maxLength(this.limiteDescricao)]],
       imagem: [null, [validarImagem()]],
       ativo: [true],
     });

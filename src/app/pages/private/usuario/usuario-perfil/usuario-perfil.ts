@@ -1,3 +1,5 @@
+import { ContadorCaracteres } from 'src/app/shared/ui/contador-caracteres/contador-caracteres';
+import { LIMITE_TEXTO_LONGO } from 'src/app/shared/utils/limites-texto';
 import { FotoUsuario } from 'src/app/shared/ui/foto-usuario/foto-usuario';
 import { HistoricoContextual } from '@components/historico-contextual/historico-contextual';
 import { AbasResponsivas } from 'src/app/shared/directives/abas-responsivas';
@@ -35,7 +37,7 @@ type AbaPerfil = 'acompanhamento' | 'contatos' | 'saude' | 'dados-pessoais' | 'd
 @Component({
   selector: 'app-usuario-perfil',
   standalone: true,
-  imports: [
+  imports: [ContadorCaracteres,
     FotoUsuario,
     HistoricoContextual,
     AbasResponsivas,
@@ -58,6 +60,7 @@ type AbaPerfil = 'acompanhamento' | 'contatos' | 'saude' | 'dados-pessoais' | 'd
   styleUrl: './usuario-perfil.css',
 })
 export class UsuarioPerfil implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas {
+  readonly limiteTextoLongo = LIMITE_TEXTO_LONGO;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
@@ -94,7 +97,7 @@ export class UsuarioPerfil implements OnInit, OnDestroy, ComponentComAlteracoesN
 
   readonly formDesligamento = this.fb.group({
     dataDesligamento: ['', Validators.required],
-    justificativa: ['', Validators.required]
+    justificativa: ['', [Validators.required, Validators.maxLength(LIMITE_TEXTO_LONGO)]]
   });
 
   readonly formTransferencia = this.fb.group({

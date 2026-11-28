@@ -111,7 +111,7 @@ export class PartnersManager
         [
           Validators.required,
           Validators.minLength(3),
-          Validators.maxLength(50)
+          Validators.maxLength(255)
         ]
       ],
 
@@ -317,6 +317,8 @@ export class PartnersManager
   // =========================================================
 
   abrirModal(partner?: Partner): void {
+    this.removerImagemPendente = false;
+    this.imagemOriginal = partner?.logo || null;
     this.modalAberto = true;
     this.isLoading = false;
     this.erros = {};
@@ -423,6 +425,8 @@ export class PartnersManager
 
 
   private fecharModalSemConfirmacao(): void {
+    this.removerImagemPendente = false;
+    this.imagemOriginal = null;
     this.isLoading = false;
     this.modalAberto = false;
     this.modalTremendo = false;
@@ -464,7 +468,23 @@ export class PartnersManager
   // ALTERAÇÕES NÃO SALVAS
   // =========================================================
 
+  removerImagemPendente = false;
+  imagemOriginal: string | null = null;
+
+  removerImagem(input?: HTMLInputElement): void {
+    if (this.isLoading) return;
+
+    this.logoSelecionada = null;
+    this.logoPreviewUrl = null;
+    this.nomeLogoSelecionada = '';
+    this.form.get('logo')?.setValue(null);
+    this.removerImagemPendente = !!this.imagemOriginal;
+    if (input) input.value = '';
+    this.verificarErros();
+  }
+
   get temAlteracoes(): boolean {
+    if (this.removerImagemPendente) return true;
     // -------------------------------------------------------
     // NOVO PARCEIRO
     // -------------------------------------------------------
@@ -623,6 +643,7 @@ export class PartnersManager
     // ARQUIVO VÁLIDO
     // =======================================================
 
+    this.removerImagemPendente = false;
     this.logoSelecionada =
       arquivo;
 
@@ -642,6 +663,7 @@ export class PartnersManager
 
 
     reader.onload = () => {
+      if (this.logoSelecionada !== arquivo) return;
 
       this.logoPreviewUrl =
         reader.result as string;
@@ -696,6 +718,7 @@ export class PartnersManager
 
 
     const input: PartnerInput = {
+      removerLogo: this.removerImagemPendente,
 
       nome:
         this.form.get('nome')?.value,

@@ -37,11 +37,14 @@
         (ngSubmit)="salvarTexto()"
       >
         <mat-form-field appearance="outline">
-          <mat-label>Descrição</mat-label>
+          <mat-label>Descrição
+            <app-contador-caracteres [texto]="formTexto.get('conteudo')?.value" [ativo]="editandoTexto" />
+          </mat-label>
           <textarea
             matInput
             class="campo-textarea"
             formControlName="conteudo"
+            [maxlength]="limiteDescricao"
             (blur)="verificarErrosTexto()"
           ></textarea>
         </mat-form-field>
@@ -205,11 +208,14 @@
       <span class="error-text" *ngIf="errosHistoria['titulo']">{{ errosHistoria['titulo'] }}</span>
 
       <mat-form-field appearance="outline">
-        <mat-label>Descrição</mat-label>
+        <mat-label>Descrição
+            <app-contador-caracteres [texto]="formHistoria.get('conteudo')?.value" />
+          </mat-label>
         <textarea
           matInput
           class="campo-textarea"
           formControlName="conteudo"
+          [maxlength]="limiteDescricao"
           (blur)="verificarErrosHistoria()"
         ></textarea>
       </mat-form-field>

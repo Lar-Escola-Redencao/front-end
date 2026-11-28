@@ -140,6 +140,12 @@ export class EventoComponent implements OnInit, OnDestroy, ComponentComAlteracoe
     { icone: 'delete', tooltip: 'Excluir', acao: 'excluir' }
   ];
 
+  readonly limiteDescricao = 10000;
+
+  get caracteresRestantesDescricao(): number {
+    return Math.max(0, this.limiteDescricao - String(this.formEvento.get('descricao')?.value ?? '').length);
+  }
+
   constructor(
     private eventoService: EventoService,
     private parceiroService: ParceiroService,
@@ -152,7 +158,7 @@ export class EventoComponent implements OnInit, OnDestroy, ComponentComAlteracoe
   ) {
     this.formEvento = this.fb.group({
       titulo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(150)]],
-      descricao: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
+      descricao: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(this.limiteDescricao)]],
       dataEvento: ['', Validators.required],
       endereco: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(150)]],
       categorias: [[], Validators.required],
@@ -340,6 +346,7 @@ export class EventoComponent implements OnInit, OnDestroy, ComponentComAlteracoe
     this.modoEdicao = true;
     this.eventoSelecionadoId = evento.id;
     this.prepararEstadoFormulario();
+    this.imagemOriginal = evento.imagem || null;
     this.imagemPreview = this.tratarImagem(evento.imagem);
     this.valorNumerico = evento.valor ?? null;
     this.formEvento.get('imagem')?.setValidators([validarImagem()]);
@@ -380,7 +387,23 @@ export class EventoComponent implements OnInit, OnDestroy, ComponentComAlteracoe
     this.eventoVinculoRedes = null;
   }
 
+  removerImagemPendente = false;
+  imagemOriginal: string | null = null;
+
+  removerImagem(input?: HTMLInputElement): void {
+    if (this.isLoading) return;
+
+    this.imagemSelecionada = null;
+    this.imagemPreview = null;
+    this.nomeArquivoSelecionado = '';
+    this.formEvento.get('imagem')?.setValue(null);
+    this.removerImagemPendente = !!this.imagemOriginal;
+    if (input) input.value = '';
+    this.verificarErros();
+  }
+
   get temAlteracoes(): boolean {
+    if (this.removerImagemPendente) return true;
     if (!this.modoEdicao) {
       return this.formEvento.dirty || this.imagemSelecionada !== null;
     }
@@ -429,6 +452,8 @@ export class EventoComponent implements OnInit, OnDestroy, ComponentComAlteracoe
   }
 
   private prepararEstadoFormulario(): void {
+    this.removerImagemPendente = false;
+    this.imagemOriginal = null;
     this.erros = {};
     this.isLoading = false;
     this.imagemPreview = null;
@@ -485,11 +510,13 @@ export class EventoComponent implements OnInit, OnDestroy, ComponentComAlteracoe
       return;
     }
 
+    this.removerImagemPendente = false;
     this.imagemSelecionada = arquivo;
     this.nomeArquivoSelecionado = arquivo.name;
 
     const reader = new FileReader();
     reader.onload = () => {
+      if (this.imagemSelecionada !== arquivo) return;
       this.imagemPreview = reader.result as string;
       this.cdr.detectChanges();
     };
@@ -574,7 +601,8 @@ export class EventoComponent implements OnInit, OnDestroy, ComponentComAlteracoe
         categorias: formValues.categorias,
         parceirosIds: formValues.parceirosIds,
         valor: this.valorNumerico ?? undefined,
-        imagem: this.imagemSelecionada ?? undefined
+        imagem: this.imagemSelecionada ?? undefined,
+        removerImagem: this.removerImagemPendente
       };
 
       this.eventoService.atualizar(this.eventoSelecionadoId!, dto).subscribe({

@@ -191,6 +191,8 @@ export class DiretoriaComponent implements OnInit, OnDestroy, ComponentComAltera
     this.isLoading = false;
     this.isCarregandoEdicao = false;
     this.erros = {};
+    this.removerImagemPendente = false;
+    this.imagemOriginal = null;
     this.definirArquivo(null);
     this.configurarValidadoresFoto();
     this.formDiretoria.reset({
@@ -211,6 +213,8 @@ export class DiretoriaComponent implements OnInit, OnDestroy, ComponentComAltera
     this.isLoading = false;
     this.isCarregandoEdicao = true;
     this.erros = {};
+    this.removerImagemPendente = false;
+    this.imagemOriginal = null;
     this.definirArquivo(null);
     this.configurarValidadoresFoto();
 
@@ -222,6 +226,7 @@ export class DiretoriaComponent implements OnInit, OnDestroy, ComponentComAltera
           foto: null,
           ativo: dados.ativo
         });
+        this.imagemOriginal = dados.foto || null;
         this.previewUrl = this.diretoriaService.fotoUrl(dados.foto);
         this.valoresOriginaisDoFormulario = this.formDiretoria.getRawValue();
         this.formDiretoria.markAsPristine();
@@ -249,7 +254,23 @@ export class DiretoriaComponent implements OnInit, OnDestroy, ComponentComAltera
     }
   }
 
+  removerImagemPendente = false;
+  imagemOriginal: string | null = null;
+
+  removerImagem(input?: HTMLInputElement): void {
+    if (this.isLoading || this.isCarregandoEdicao) return;
+    this.revogarPreviewSeNecessario();
+    this.arquivoSelecionado = null;
+    this.previewUrl = null;
+    this.nomeArquivoSelecionado = '';
+    this.formDiretoria.get('foto')?.setValue(null);
+    this.removerImagemPendente = !!this.imagemOriginal;
+    if (input) input.value = '';
+    this.verificarErros();
+  }
+
   get temAlteracoes(): boolean {
+    if (this.removerImagemPendente) return true;
     if (!this.modoEdicao) {
       return this.formDiretoria.dirty || this.arquivoSelecionado !== null;
     }
@@ -342,6 +363,7 @@ export class DiretoriaComponent implements OnInit, OnDestroy, ComponentComAltera
       return;
     }
 
+    this.removerImagemPendente = false;
     this.definirArquivo(arquivo);
     this.cdr.detectChanges();
   }
@@ -368,7 +390,8 @@ export class DiretoriaComponent implements OnInit, OnDestroy, ComponentComAltera
         nome,
         cargo,
         ativo,
-        foto: this.arquivoSelecionado
+        foto: this.arquivoSelecionado,
+        removerFoto: this.removerImagemPendente
       };
 
       this.diretoriaService.atualizar(this.diretoriaSelecionadaId!, dto).subscribe({
@@ -456,6 +479,8 @@ export class DiretoriaComponent implements OnInit, OnDestroy, ComponentComAltera
     this.isCarregandoEdicao = false;
     this.diretoriaSelecionadaId = null;
     this.erros = {};
+    this.removerImagemPendente = false;
+    this.imagemOriginal = null;
     this.definirArquivo(null);
     this.configurarValidadoresFoto();
     this.formDiretoria.reset({

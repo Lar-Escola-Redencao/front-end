@@ -86,6 +86,8 @@ export class Sobre {
     return Array.from({ length: quantidade }, (_, indice) => indice);
   });
   protected readonly desenvolvedoresPausados = signal(false);
+  protected readonly arrastandoDesenvolvedores = signal(false);
+  private arrasteDesenvolvedores?: { id: number; x: number; inicioX: number; inicioY: number };
   protected readonly imagensComErro = signal<string[]>([]);
   protected readonly colunasFotos = computed(() => {
     const fotos = this.conteudo().carrossel;
@@ -102,6 +104,65 @@ export class Sobre {
 
   protected atualizarLargura(): void {
     this.larguraTela.set(window.innerWidth);
+  }
+
+  protected moverDesenvolvedores(pixels: number, carrossel: HTMLElement): void {
+    const trilho = carrossel.querySelector<HTMLElement>('.desenvolvedores-trilho');
+    const larguraGrupo = trilho?.firstElementChild?.getBoundingClientRect().width ?? 0;
+    const animacao = trilho?.getAnimations?.()[0];
+    if (!animacao || !larguraGrupo) {
+      carrossel.scrollLeft += pixels;
+      return;
+    }
+    const duracaoCalculada = animacao.effect?.getComputedTiming().duration;
+    const duracao = typeof duracaoCalculada === 'number' ? duracaoCalculada : 42000;
+    if (duracao <= 0) return;
+    const atual = typeof animacao.currentTime === 'number' ? animacao.currentTime : 0;
+    const destino = atual + pixels * duracao / larguraGrupo;
+    animacao.currentTime = ((destino % duracao) + duracao) % duracao;
+  }
+
+  protected rolarDesenvolvedores(event: WheelEvent, carrossel: HTMLElement): void {
+    const delta = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+    if (!delta) return;
+    event.preventDefault();
+    const escala = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? carrossel.clientWidth : 1;
+    this.moverDesenvolvedores(delta * escala, carrossel);
+  }
+
+  protected tecladoDesenvolvedores(event: KeyboardEvent, carrossel: HTMLElement): void {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    this.moverDesenvolvedores(event.key === 'ArrowLeft' ? -248 : 248, carrossel);
+  }
+
+  protected iniciarArrasteDesenvolvedores(event: PointerEvent, carrossel: HTMLElement): void {
+    if (!event.isPrimary || event.button !== 0) return;
+    this.arrasteDesenvolvedores = {
+      id: event.pointerId, x: event.clientX, inicioX: event.clientX, inicioY: event.clientY,
+    };
+    carrossel.setPointerCapture?.(event.pointerId);
+  }
+
+  protected arrastarDesenvolvedores(event: PointerEvent, carrossel: HTMLElement): void {
+    const arraste = this.arrasteDesenvolvedores;
+    if (!arraste || arraste.id !== event.pointerId) return;
+    if (!this.arrastandoDesenvolvedores()) {
+      const horizontal = Math.abs(event.clientX - arraste.inicioX);
+      const vertical = Math.abs(event.clientY - arraste.inicioY);
+      if (horizontal < 6 || horizontal <= vertical) return;
+      this.arrastandoDesenvolvedores.set(true);
+    }
+    event.preventDefault();
+    this.moverDesenvolvedores(arraste.x - event.clientX, carrossel);
+    arraste.x = event.clientX;
+  }
+
+  protected encerrarArrasteDesenvolvedores(event: PointerEvent, carrossel: HTMLElement): void {
+    if (this.arrasteDesenvolvedores?.id !== event.pointerId) return;
+    this.arrasteDesenvolvedores = undefined;
+    this.arrastandoDesenvolvedores.set(false);
+    if (carrossel.hasPointerCapture?.(event.pointerId)) carrossel.releasePointerCapture(event.pointerId);
   }
 
   constructor() {

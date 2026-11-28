@@ -67,7 +67,7 @@
           @if (form.controls.tipoOcorrencia.touched && form.controls.tipoOcorrencia.invalid) { <span class="error-text" role="alert">Selecione o tipo.</span> }
         </div>
         <div class="campo-com-erro">
-          <mat-form-field appearance="outline"><mat-label>Descrição</mat-label><textarea matInput formControlName="descricao" rows="6" required></textarea>
+          <mat-form-field appearance="outline"><mat-label>Descrição <app-contador-caracteres [texto]="form.get('descricao')?.value" /></mat-label><textarea matInput formControlName="descricao" [maxlength]="limiteTextoLongo" rows="6" required></textarea>
         </mat-form-field>
           @if (form.controls.descricao.touched && form.controls.descricao.invalid) { <span class="error-text" role="alert">Informe uma descrição válida.</span> }
         </div>

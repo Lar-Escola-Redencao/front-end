@@ -1,0 +1,1 @@
+export const LIMITE_TEXTO_LONGO = 10000;

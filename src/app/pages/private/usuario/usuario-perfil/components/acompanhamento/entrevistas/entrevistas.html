@@ -42,7 +42,7 @@
         </div>
         </div>
         <div class="campo-com-erro">
-          <mat-form-field appearance="outline"><mat-label>Descrição</mat-label><textarea matInput formControlName="relato" rows="6" maxlength="20000" required></textarea>
+          <mat-form-field appearance="outline"><mat-label>Descrição <app-contador-caracteres [texto]="form.get('relato')?.value" /></mat-label><textarea matInput formControlName="relato" [maxlength]="limiteTextoLongo" rows="6" required></textarea>
         </mat-form-field>
           @if (form.controls.relato.touched && form.controls.relato.invalid) { <span class="error-text" role="alert">Informe uma descrição válida.</span> }
         </div>
