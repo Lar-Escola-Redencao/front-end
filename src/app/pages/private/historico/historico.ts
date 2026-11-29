@@ -10,7 +10,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { AjudaAba } from 'src/app/shared/ui/ajuda-aba/ajuda-aba';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HistoricoDetalheComponent } from '@components/historico-detalhe/historico-detalhe';
@@ -54,7 +54,7 @@ interface GrupoAreaHistorico {
     MatIconModule,
     MatInputModule,
     MatSelectModule,
-    MatTooltipModule,
+    AjudaAba,
     BarraBusca,
     ModalLayout,
     Paginacao,

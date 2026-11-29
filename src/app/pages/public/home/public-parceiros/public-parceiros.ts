@@ -1,4 +1,5 @@
 import { ErroCarregamento } from '@components/erro-carregamento/erro-carregamento';
+import { CarrosselGestos } from 'src/app/shared/directives/carrossel-gestos';
 import { EstadoVazio } from '@components/estado-vazio/estado-vazio';
 import { Component, OnInit, OnDestroy, OnChanges, Input, Output, EventEmitter, HostListener, inject, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -14,7 +15,7 @@ export interface ParceiroExibicao {
 @Component({
   selector: 'app-public-parceiros',
   standalone: true,
-  imports: [ErroCarregamento, EstadoVazio, CommonModule, BloquearScroll],
+  imports: [CarrosselGestos, ErroCarregamento, EstadoVazio, CommonModule, BloquearScroll],
   templateUrl: './public-parceiros.html',
   styleUrl: './public-parceiros.css'
 })

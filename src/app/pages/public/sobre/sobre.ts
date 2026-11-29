@@ -1,4 +1,5 @@
 import { ErroCarregamento } from '@components/erro-carregamento/erro-carregamento';
+import { CarrosselGestos } from 'src/app/shared/directives/carrossel-gestos';
 import {
   Component,
   DestroyRef,
@@ -28,7 +29,7 @@ import {
 
 @Component({
   selector: 'app-sobre',
-  imports: [ErroCarregamento, PublicNavbar, PublicFooter, PublicDiretoriaComponent, PublicUnidadesComponent, EstadoVazio],
+  imports: [CarrosselGestos, ErroCarregamento, PublicNavbar, PublicFooter, PublicDiretoriaComponent, PublicUnidadesComponent, EstadoVazio],
   templateUrl: './sobre.html',
   styleUrl: './sobre.css',
   host: { '(window:resize)': 'atualizarLargura()' },
@@ -40,7 +41,7 @@ export class Sobre {
   private readonly injector = inject(Injector);
   private readonly route = inject(ActivatedRoute);
   private readonly botoesAnos = viewChildren<ElementRef<HTMLButtonElement>>('ano');
-  private readonly larguraTela = signal(window.innerWidth);
+  protected readonly larguraTela = signal(window.innerWidth);
   protected readonly carregando = signal(false);
   protected readonly erro = signal(false);
   private readonly carregandoSecoes = signal(true);

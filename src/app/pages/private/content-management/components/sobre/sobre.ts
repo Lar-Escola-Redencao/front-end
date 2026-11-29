@@ -2,7 +2,7 @@ import { ContadorCaracteres } from 'src/app/shared/ui/contador-caracteres/contad
 import { LIMITE_TEXTO_LONGO } from 'src/app/shared/utils/limites-texto';
 import { AnexoDrop } from 'src/app/shared/directives/anexo-drop';
 import { AbasResponsivas } from 'src/app/shared/directives/abas-responsivas';
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -26,7 +26,7 @@ import { BarraBusca } from '@components/barra-busca/barra-busca';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
+import { AjudaAba } from 'src/app/shared/ui/ajuda-aba/ajuda-aba';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { Secao, SobreService } from './sobre.service';
@@ -71,22 +71,17 @@ interface ClassificacaoSecoes {
     BarraBusca,
     MatFormFieldModule,
     MatInputModule,
-    MatIconModule,
+    AjudaAba,
     MatSlideToggleModule,
   ],
   templateUrl: './sobre.html',
   styleUrl: './sobre.css',
 })
 export class Sobre implements OnInit, OnDestroy, ComponentComAlteracoesNaoSalvas {
-  @ViewChild('ajudaNumeros') private ajudaNumeros?: ElementRef<HTMLDetailsElement>;
-
-  @HostListener('document:click', ['$event'])
-  fecharAjudaAoClicarFora(evento: MouseEvent): void {
-    const ajuda = this.ajudaNumeros?.nativeElement;
-    if (ajuda?.open && evento.target instanceof Node && !ajuda.contains(evento.target)) {
-      ajuda.open = false;
-    }
-  }
+  readonly ajudaMeninos = [
+    { rotulo: 'Quantidade de matrículas ativas', texto: 'Usa como base as matrículas ativas dos meninos cadastrados no sistema. A quantidade é atualizada automaticamente e arredondada para baixo de 10 em 10. Por exemplo, 155 matrículas ativas exibem +150.' },
+    { rotulo: 'Personalizar', texto: 'Permite informar uma quantidade inteira maior que zero. O valor aparece com o sinal de “+”, sem arredondamento. Por exemplo, 100 exibe +100.' },
+  ];
 
   readonly TOTAL_SLOTS_CARROSSEL = 8;
 

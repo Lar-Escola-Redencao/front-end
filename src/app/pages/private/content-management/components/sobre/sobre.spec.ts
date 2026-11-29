@@ -141,15 +141,17 @@ describe('Sobre', () => {
     component.abaAtiva = 'numeros';
     component.carregarIndicadoresNumeros();
     fixture.detectChanges();
-    const ajuda = fixture.nativeElement.querySelector('.ajuda-quantidade') as HTMLDetailsElement;
-    ajuda.open = true;
-    ajuda.querySelector<HTMLElement>('.ajuda-quantidade-painel')!.click();
-    expect(ajuda.open).toBe(true);
+    const ajuda = fixture.nativeElement.querySelector('.aba-com-ajuda app-ajuda-aba button') as HTMLButtonElement;
+    ajuda.click(); fixture.detectChanges();
+    document.querySelector<HTMLElement>('.painel-ajuda')!.click(); fixture.detectChanges();
+    expect(ajuda.getAttribute('aria-expanded')).toBe('true');
     document.body.click();
-    expect(ajuda.open).toBe(false);
-    ajuda.open = true;
+    fixture.detectChanges();
+    expect(ajuda.getAttribute('aria-expanded')).toBe('false');
+    ajuda.click(); fixture.detectChanges();
     ajuda.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(ajuda.open).toBe(false);
+    fixture.detectChanges();
+    expect(ajuda.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('mostra a prévia automática e salva quantidade manual sem arredondamento', () => {

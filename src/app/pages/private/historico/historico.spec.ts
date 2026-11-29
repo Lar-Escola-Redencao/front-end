@@ -218,6 +218,20 @@ describe('Histórico de atividades', () => {
     }) }));
   });
 
+  it('abre a ajuda dos arquivados por clique sem mudar o período selecionado', () => {
+    fixture.detectChanges();
+    const ajuda = fixture.nativeElement.querySelector('.aba-com-ajuda app-ajuda-aba button') as HTMLButtonElement;
+    const trocar = vi.spyOn(componente, 'trocarPeriodo');
+    ajuda.click(); fixture.detectChanges();
+    expect(document.querySelector('.painel-ajuda')?.textContent).toContain('últimos 6 meses');
+    expect(componente.periodo).toBe('RECENTES');
+    expect(trocar).not.toHaveBeenCalled();
+    ajuda.click(); fixture.detectChanges();
+    expect(document.querySelector('.painel-ajuda')).toBeNull();
+    (fixture.nativeElement.querySelector('.aba-com-ajuda > .botao-aba') as HTMLButtonElement).click();
+    expect(trocar).toHaveBeenCalledWith('ARQUIVADOS');
+  });
+
   it('substitui a URL ao alterar filtros, busca e paginação sem criar etapas para o botão Voltar', () => {
     componente.trocarTipo('ENTREVISTAS');
     componente.buscar('Ana');

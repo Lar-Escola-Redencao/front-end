@@ -27,6 +27,9 @@
       @if (colunasFotos().length) {
         <div
           class="mosaico"
+          appCarrosselGestos=".mosaico-trilho"
+          [passoCarrossel]="larguraTela() <= 768 ? 280 : 424"
+          role="region"
           aria-label="Fotos do Lar Escola Redenção"
           tabindex="0"
           [class.mosaico-animado]="colunasFotos().length > 1"

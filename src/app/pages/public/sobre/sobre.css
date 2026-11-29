@@ -64,6 +64,8 @@ h2 {
   overflow-wrap: anywhere;
 }
 .mosaico {
+  cursor: grab;
+  user-select: none;
   position: relative;
   overflow-x: auto;
   scrollbar-width: thin;
@@ -91,6 +93,8 @@ h2 {
 .mosaico-animado .mosaico-trilho {
   animation: deslizar-carrossel 60s linear infinite;
 }
+.mosaico.arrastando { cursor: grabbing; }
+.mosaico:is(:hover, :focus-within, .arrastando) .mosaico-trilho { animation-play-state: paused; }
 @keyframes deslizar-carrossel {
   to {
     transform: translateX(calc(-100% / var(--copias-mosaico, 2)));
