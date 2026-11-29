@@ -2,6 +2,7 @@ import { ErroCarregamento } from '@components/erro-carregamento/erro-carregament
 import { ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BloquearScroll } from 'src/app/shared/directives/bloquear-scroll';
+import { CarrosselGestos } from 'src/app/shared/directives/carrossel-gestos';
 import { EstadoVazio } from '@components/estado-vazio/estado-vazio';
 import { PublicFooter } from '@components/public-footer/public-footer';
 import { PublicNavbar } from '@components/public-navbar/public-navbar';
@@ -31,7 +32,7 @@ export function normalizarTelefoneWhatsapp(telefone: string | null | undefined):
 
 @Component({
   selector: 'app-grafica',
-  imports: [ErroCarregamento, PublicNavbar, PublicFooter, BloquearScroll, EstadoVazio],
+  imports: [CarrosselGestos, ErroCarregamento, PublicNavbar, PublicFooter, BloquearScroll, EstadoVazio],
   templateUrl: './grafica.html',
   styleUrl: './grafica.css',
 })
@@ -48,14 +49,13 @@ export class Grafica implements OnDestroy {
   protected readonly comTransicao = signal(true);
   protected readonly mouseSobre = signal(false);
   protected readonly focoDentro = signal(false);
+  protected readonly interagindo = signal(false);
   protected readonly imagemAmpliada = signal<Secao | null>(null);
   private readonly imagensComErro = signal(new Set<number>());
   private rotacaoTimer?: ReturnType<typeof setInterval>;
   private transicaoTimer?: ReturnType<typeof setTimeout>;
   private reposicaoTimer?: ReturnType<typeof setTimeout>;
   private animando = false;
-  private inicioToque?: number;
-  private arrastou = false;
 
   protected readonly produtos = signal<Secao[]>([]);
   protected readonly contato = signal<Secao | null>(null);
@@ -170,7 +170,7 @@ export class Grafica implements OnDestroy {
     this.pararRotacao();
     if (this.navegacaoAtiva() && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       this.rotacaoTimer = setInterval(() => {
-        if (!this.mouseSobre() && !this.focoDentro() && !this.imagemAmpliada() && !document.hidden) {
+        if (!this.mouseSobre() && !this.focoDentro() && !this.interagindo() && !this.imagemAmpliada() && !document.hidden) {
           this.scrollCarrossel(1);
         }
       }, 3000);
@@ -186,21 +186,7 @@ export class Grafica implements OnDestroy {
     this.focoDentro.set(!!evento.relatedTarget && (evento.currentTarget as HTMLElement).contains(evento.relatedTarget as Node));
   }
 
-  protected iniciarToque(evento: PointerEvent): void {
-    this.arrastou = false;
-    this.inicioToque = evento.pointerType === 'mouse' ? undefined : evento.clientX;
-  }
-
-  protected terminarToque(evento: PointerEvent): void {
-    if (this.inicioToque == null) return;
-    const diferenca = evento.clientX - this.inicioToque;
-    this.inicioToque = undefined;
-    this.arrastou = Math.abs(diferenca) > 40;
-    if (this.arrastou) this.scrollCarrossel(diferenca < 0 ? 1 : -1);
-  }
-
   protected abrirImagem(produto: Secao): void {
-    if (this.arrastou) { this.arrastou = false; return; }
     if (!this.podeAmpliar(produto)) return;
     this.imagemAmpliada.set(produto);
     this.cdr.detectChanges();

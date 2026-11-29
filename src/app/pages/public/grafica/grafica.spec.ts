@@ -70,6 +70,48 @@ describe('Grafica', () => {
     return fixture.componentInstance as any;
   }
 
+  it.each(['touch', 'mouse'])('navega nos dois sentidos com %s sem ampliar a imagem ao arrastar', tipoPonteiro => {
+    vi.stubGlobal('innerWidth', 390);
+    window.dispatchEvent(new Event('resize'));
+    const componente = carregarProdutos(3);
+    const viewport = fixture.nativeElement.querySelector('.carrossel-viewport') as HTMLElement;
+    const imagem = viewport.querySelector('.produto-card:not([inert]) .produto-imagem-wrapper') as HTMLButtonElement;
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    dialog.showModal = () => dialog.setAttribute('open', '');
+    const inicial = componente.indiceAtual();
+    const emitir = (alvo: HTMLElement, tipo: string, x: number) => alvo.dispatchEvent(new PointerEvent(tipo, {
+      pointerId: 1, pointerType: tipoPonteiro, isPrimary: true, button: 0,
+      clientX: x, clientY: 100, bubbles: true, cancelable: true,
+    }));
+    emitir(imagem, 'pointerdown', 300); emitir(imagem, 'pointermove', 250);
+    if (tipoPonteiro === 'touch') emitir(imagem, 'lostpointercapture', 250);
+    emitir(viewport, 'pointermove', 100); emitir(viewport, 'pointerup', 100);
+    imagem.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    expect(dialog.open).toBe(false);
+    expect(componente.indiceAtual()).toBe(inicial + 1);
+    vi.advanceTimersByTime(550);
+    emitir(viewport, 'pointerdown', 100); emitir(viewport, 'pointermove', 300); emitir(viewport, 'pointerup', 300);
+    expect(componente.indiceAtual()).toBe(inicial);
+    vi.advanceTimersByTime(550);
+    emitir(imagem, 'pointerdown', 100); emitir(imagem, 'pointerup', 100); imagem.click();
+    fixture.detectChanges();
+    expect(dialog.open).toBe(true);
+  });
+
+  it('pausa o avanço automático enquanto o toque está em andamento', () => {
+    vi.stubGlobal('innerWidth', 390); window.dispatchEvent(new Event('resize'));
+    const componente = carregarProdutos(3);
+    const viewport = fixture.nativeElement.querySelector('.carrossel-viewport') as HTMLElement;
+    const inicial = componente.indiceAtual();
+    viewport.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, pointerType: 'touch',
+      isPrimary: true, button: 0, clientX: 100, clientY: 100, bubbles: true }));
+    vi.advanceTimersByTime(3000);
+    expect(componente.indiceAtual()).toBe(inicial);
+    viewport.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, bubbles: true }));
+    vi.advanceTimersByTime(3000);
+    expect(componente.indiceAtual()).toBe(inicial + 1);
+  });
+
   it('exibe o spinner sem card branco e apresenta os produtos após carregar', () => {
     const spinner = fixture.nativeElement.querySelector('.spinner-carregamento');
     expect(spinner).not.toBeNull();

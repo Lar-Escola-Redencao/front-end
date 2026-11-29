@@ -35,7 +35,9 @@
         </button>
         }
 
-        <div class="carrossel-viewport" (pointerdown)="iniciarToque($event)" (pointerup)="terminarToque($event)">
+        <div class="carrossel-viewport" appCarrosselGestos [desabilitadoCarrossel]="!navegacaoAtiva()"
+          (proximoCarrossel)="scrollCarrossel(1)" (anteriorCarrossel)="scrollCarrossel(-1)"
+          (inicioInteracaoCarrossel)="interagindo.set(true)" (fimInteracaoCarrossel)="interagindo.set(false)">
         <div class="carrossel-track" [class.com-transicao]="comTransicao()" [style.transform]="transformacao()">
           @for (produto of produtosCarrossel(); track $index; let i = $index) {
             <article class="produto-card" [attr.aria-hidden]="itemVisivel(i) ? null : 'true'" [attr.inert]="itemVisivel(i) ? null : ''">
