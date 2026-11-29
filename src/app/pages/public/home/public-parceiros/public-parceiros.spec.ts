@@ -38,6 +38,24 @@ describe('Ampliação dos parceiros na página inicial', () => {
     vi.useRealTimers();
   });
 
+  it.each(['touch', 'mouse'])('desliza com %s sem ampliar a logo e reinicia o autoplay após o gesto', tipoPonteiro => {
+    const janela = elemento.querySelector<HTMLElement>('.carousel-track-wrapper')!;
+    const inicial = fixture.componentInstance.currentIndex;
+    const emitir = (tipo: string, x: number) => janela.dispatchEvent(new PointerEvent(tipo, {
+      pointerId: 1, pointerType: tipoPonteiro, isPrimary: true, button: 0, clientX: x, clientY: 100,
+      bubbles: true, cancelable: true,
+    }));
+    emitir('pointerdown', 300); emitir('pointermove', 100); emitir('pointerup', 100);
+    elemento.querySelector('button.logo-wrapper')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    expect(dialog.open).toBe(false);
+    expect(fixture.componentInstance.currentIndex).toBe(inicial + 1);
+    vi.advanceTimersByTime(600);
+    emitir('pointerdown', 100); emitir('pointermove', 300); emitir('pointerup', 300);
+    expect(fixture.componentInstance.currentIndex).toBe(inicial);
+    vi.advanceTimersByTime(3000);
+    expect(fixture.componentInstance.currentIndex).toBe(inicial + 1);
+  });
+
   it('abre a imagem escolhida, pausa o carrossel e fecha ao clicar no fundo', () => {
     const proximo = vi.spyOn(fixture.componentInstance, 'next');
     elemento.querySelector<HTMLButtonElement>('[aria-label="Ampliar imagem de Parceiro A"]')!.click();

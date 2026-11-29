@@ -10,7 +10,11 @@
     <button type="button" class="aba-btn" [class.ativa]="abaAtiva === 'texto'" (click)="mudarAba('texto')">
       Texto Sobre
     </button>
-    <button type="button" class="aba-btn" id="aba-quantidade-meninos" [class.ativa]="abaAtiva === 'numeros'" (click)="mudarAba('numeros')">Meninos atendidos</button>
+    <div class="aba-btn aba-com-ajuda" [class.ativa]="abaAtiva === 'numeros'">
+      <button type="button" class="botao-aba" id="aba-quantidade-meninos" (click)="mudarAba('numeros')">Meninos atendidos</button>
+      <app-ajuda-aba rotulo="Como funciona a quantidade de meninos atendidos"
+        titulo="Quantidade de meninos atendidos" [itens]="ajudaMeninos" />
+    </div>
   </div>
 
   @if (abaAtiva === 'numeros') {
@@ -25,16 +29,6 @@
       <form class="form-numeros" [formGroup]="formNumeros" (ngSubmit)="salvarNumeros()">
         <div class="linha-numeros">
         <div role="radiogroup" aria-labelledby="aba-quantidade-meninos" class="opcoes-numeros">
-          <details class="ajuda-quantidade" #ajudaNumeros (keydown.escape)="ajudaNumeros.open = false">
-            <summary aria-label="Como funciona a quantidade de meninos atendidos"><mat-icon aria-hidden="true">help_outline</mat-icon></summary>
-            <div class="ajuda-quantidade-painel">
-              <strong>Quantidade de meninos atendidos</strong>
-              <dl>
-                <div><dt>Quantidade de matrículas ativas:</dt> <dd>Usa como base as matrículas ativas dos meninos cadastrados no sistema. A quantidade é atualizada automaticamente e arredondada para baixo de 10 em 10. Por exemplo, 155 matrículas ativas exibem +150.</dd></div>
-                <div><dt>Personalizar:</dt> <dd>Permite informar uma quantidade inteira maior que zero. O valor aparece com o sinal de “+”, sem arredondamento. Por exemplo, 100 exibe +100.</dd></div>
-              </dl>
-            </div>
-          </details>
           <label><input type="radio" formControlName="modo" value="MATRICULAS_ATIVAS"> Quantidade de matrículas ativas</label>
           <label><input type="radio" formControlName="modo" value="PERSONALIZADO"> Personalizar</label>
         </div>

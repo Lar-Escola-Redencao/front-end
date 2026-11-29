@@ -1,4 +1,5 @@
 import { ErroCarregamento } from '@components/erro-carregamento/erro-carregamento';
+import { CarrosselGestos } from 'src/app/shared/directives/carrossel-gestos';
 import { EstadoVazio } from '@components/estado-vazio/estado-vazio';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, HostListener, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,7 +9,7 @@ import { PublicContentService } from 'src/app/shared/services/public-content/pub
 @Component({
   selector: 'app-public-diretoria',
   standalone: true,
-  imports: [ErroCarregamento, EstadoVazio, CommonModule],
+  imports: [CarrosselGestos, ErroCarregamento, EstadoVazio, CommonModule],
   templateUrl: './public-diretoria.html',
   styleUrl: './public-diretoria.css'
 })

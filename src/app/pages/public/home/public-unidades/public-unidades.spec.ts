@@ -38,6 +38,19 @@ describe('PublicUnidadesComponent', () => {
     expect(elemento.querySelectorAll('.unidades-seta').length).toBe(2);
   });
 
+  it.each(['touch', 'mouse'])('permite deslizar as unidades nos dois sentidos com %s', tipoPonteiro => {
+    const janela = fixture.nativeElement.querySelector('.unidades-janela') as HTMLElement;
+    const inicial = fixture.componentInstance.indiceAtual;
+    const emitir = (tipo: string, x: number) => janela.dispatchEvent(new PointerEvent(tipo, {
+      pointerId: 1, pointerType: tipoPonteiro, isPrimary: true, button: 0, clientX: x, clientY: 100,
+      bubbles: true, cancelable: true,
+    }));
+    emitir('pointerdown', 300); emitir('pointermove', 100); emitir('pointerup', 100);
+    expect(fixture.componentInstance.indiceAtual).toBe(inicial + 1);
+    emitir('pointerdown', 100); emitir('pointermove', 300); emitir('pointerup', 300);
+    expect(fixture.componentInstance.indiceAtual).toBe(inicial);
+  });
+
   it('usa a cor recuperada na bolinha numerada da unidade', () => {
     const elemento: HTMLElement = fixture.nativeElement;
     const primeiraBolinha = elemento.querySelector<HTMLElement>('.badge-numero');

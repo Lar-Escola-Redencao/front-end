@@ -1,4 +1,5 @@
 import { ErroCarregamento } from '@components/erro-carregamento/erro-carregamento';
+import { CarrosselGestos } from 'src/app/shared/directives/carrossel-gestos';
 import { EstadoVazio } from '@components/estado-vazio/estado-vazio';
 import { ChangeDetectorRef, Component, EventEmitter, HostListener, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,7 +10,7 @@ import { UnidadeCard } from 'src/app/components/unidade-card/unidade-card';
 @Component({
   selector: 'app-public-unidades',
   standalone: true,
-  imports: [ErroCarregamento, EstadoVazio, CommonModule, UnidadeCard],
+  imports: [CarrosselGestos, ErroCarregamento, EstadoVazio, CommonModule, UnidadeCard],
   templateUrl: './public-unidades.html',
   styleUrl: './public-unidades.css'
 })

@@ -27,7 +27,10 @@
         <span class="material-symbols-outlined">chevron_left</span>
       </button>
 
-      <div class="carousel-track-wrapper">
+      <div class="carousel-track-wrapper" appCarrosselGestos
+        [desabilitadoCarrossel]="parceirosOriginal.length <= 1"
+        (proximoCarrossel)="next()" (anteriorCarrossel)="prev()"
+        (inicioInteracaoCarrossel)="stopAutoPlay()" (fimInteracaoCarrossel)="startAutoPlay()">
         <div class="carousel-track" [class.no-transition]="!isTransitioning" [style.transform]="trackTransform">
           
           <div class="parceiro-card" *ngFor="let parceiro of parceirosCarousel" [style.min-width]="(100 / itemsPerPage) + '%'">

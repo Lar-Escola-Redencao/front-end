@@ -28,7 +28,9 @@
         <span class="material-symbols-outlined">chevron_left</span>
       </button>
 
-      <div class="unidades-janela">
+      <div class="unidades-janela" appCarrosselGestos
+        [desabilitadoCarrossel]="unidades.length <= 1"
+        (proximoCarrossel)="proximaUnidade()" (anteriorCarrossel)="unidadeAnterior()">
         <div
           class="unidades-trilho"
           [class.sem-transicao]="!emTransicao"

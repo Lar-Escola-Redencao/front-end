@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Subject, of } from 'rxjs';
 import { vi } from 'vitest';
 import { Sobre } from './sobre';
+import { CarrosselGestos } from 'src/app/shared/directives/carrossel-gestos';
 import { ErroCarregamento } from '@components/erro-carregamento/erro-carregamento';
 import { EstadoVazio } from 'src/app/components/estado-vazio/estado-vazio';
 import {
@@ -73,7 +74,7 @@ describe('Sobre', () => {
       ],
     })
       .overrideComponent(Sobre, {
-        set: { imports: [NavbarTeste, FooterTeste, DiretoriaTeste, UnidadesTeste, EstadoVazio, ErroCarregamento] },
+        set: { imports: [CarrosselGestos, NavbarTeste, FooterTeste, DiretoriaTeste, UnidadesTeste, EstadoVazio, ErroCarregamento] },
       })
       .compileComponents();
     fixture = TestBed.createComponent(Sobre);
@@ -144,6 +145,23 @@ describe('Sobre', () => {
     vi.spyOn(grupo, 'getBoundingClientRect').mockReturnValue({ width: 1736 } as DOMRect);
     return { carrossel, animacao };
   }
+
+  it('navega o mosaico de fotos nos dois sentidos pelo teclado e pela roda horizontal', () => {
+    const pagina = carregar();
+    const mosaico = pagina.querySelector<HTMLElement>('.mosaico')!;
+    const trilho = mosaico.querySelector<HTMLElement>('.mosaico-trilho')!;
+    const animacao = { currentTime: 5000, effect: { getComputedTiming: () => ({ duration: 12000 }) } };
+    Object.defineProperty(trilho, 'getAnimations', { value: () => [animacao] });
+    vi.spyOn(trilho.firstElementChild!, 'getBoundingClientRect').mockReturnValue({ width: 400 } as DOMRect);
+    mosaico.dispatchEvent(new WheelEvent('wheel', { deltaX: 100, cancelable: true }));
+    expect(animacao.currentTime).toBe(8000);
+    mosaico.dispatchEvent(new WheelEvent('wheel', { deltaX: -100, cancelable: true }));
+    expect(animacao.currentTime).toBe(5000);
+    mosaico.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true }));
+    expect(animacao.currentTime).not.toBe(5000);
+    mosaico.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', cancelable: true }));
+    expect(animacao.currentTime).toBe(5000);
+  });
 
   it('permite avançar e voltar pelo teclado sem setas visuais e sem reiniciar a animação', () => {
     const pagina = carregar();

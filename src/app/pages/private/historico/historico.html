@@ -7,14 +7,12 @@
     <div appAbasResponsivas class="abas-container" role="group" aria-label="Período do histórico">
       <button type="button" class="aba-btn" [class.ativa]="periodo === 'RECENTES'"
         [attr.aria-pressed]="periodo === 'RECENTES'" (click)="trocarPeriodo('RECENTES')">Recentes</button>
-      <button type="button" class="aba-btn" [class.ativa]="periodo === 'ARQUIVADOS'"
-        [attr.aria-pressed]="periodo === 'ARQUIVADOS'" (click)="trocarPeriodo('ARQUIVADOS')"
-        aria-description="Alterações anteriores aos últimos 6 meses ficam em Arquivados e continuam disponíveis para consulta.">
-        Arquivados
-        <mat-icon class="info-arquivados" aria-hidden="true"
-          matTooltip="Alterações anteriores aos últimos 6 meses ficam arquivadas e continuam disponíveis para consulta."
-          matTooltipClass="ajuda-arquivados" matTooltipPosition="below">info_outline</mat-icon>
-      </button>
+      <div class="aba-btn aba-com-ajuda" [class.ativa]="periodo === 'ARQUIVADOS'">
+        <button type="button" class="botao-aba" [attr.aria-pressed]="periodo === 'ARQUIVADOS'"
+          (click)="trocarPeriodo('ARQUIVADOS')">Arquivados</button>
+        <app-ajuda-aba rotulo="Sobre os registros arquivados" icone="info_outline"
+          texto="Alterações anteriores aos últimos 6 meses ficam arquivadas e continuam disponíveis para consulta." />
+      </div>
       <button type="button" class="aba-btn" [class.ativa]="periodo === 'TODOS'"
         [attr.aria-pressed]="periodo === 'TODOS'" (click)="trocarPeriodo('TODOS')">Todos</button>
     </div>
