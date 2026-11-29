@@ -138,7 +138,6 @@
   min-width: 0;
   overflow: hidden;
   padding: 4px 4px 16px;
-  touch-action: pan-y;
 }
 
 .nav-btn {
@@ -210,7 +209,7 @@
   overflow: hidden;
 }
 
-.produto-imagem-wrapper:disabled { cursor: default; }
+.produto-imagem-wrapper:disabled { cursor: default; pointer-events: none; }
 .produto-imagem-wrapper:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
 
 .produto-imagem-wrapper img {
